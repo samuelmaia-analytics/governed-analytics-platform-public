@@ -20,6 +20,8 @@ A aplicação usa acesso de leitura com menor privilégio, valida o SHA-256 auto
 
 O Publication Gate de dados segue em **Needs Review**. A promoção e a distribuição de dados, os exports internos e os demais artefatos restritos permanecem bloqueados.
 
+O [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) oferece uma demonstração independente e offline de RAG com contrato sintético, citações verificáveis e MCP de leitura autenticado em loopback. A integração com Azure Foundry, Microsoft Entra ID, agentes versionados e FinOps foi validada separadamente no piloto privado.
+
 ## Execução e documentação
 
 Em um ambiente isolado com as dependências de `pyproject.toml`, execute `python -m streamlit run app/main.py`. A execução isolada usa somente amostras sintéticas disponíveis e autorizadas para o perfil aplicável. O pipeline completo requer insumos autorizados separadamente. Para testar o código, instale as dependências de desenvolvimento e execute `python -m pytest tests`.
@@ -35,5 +37,7 @@ The GAP addresses a recurring analytics problem: inconsistent data can reach exe
 The [official Streamlit app](https://governed-analytics-platform.streamlit.app/) presents Microsoft Azure and AWS reference architectures. Each page distinguishes the implemented local workflow (**AS-IS**) from the proposed cloud design (**TO-BE**). The project owner confirmed visual rendering. Automated verification of browser-delivered bytes, navigation and responsive layouts, and a live revocation exercise remain pending. All five [public post-merge checks](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/pull/25) passed.
 
 The app reads the two authorized SVGs with least-privilege access, checks the exact SHA-256 and consults the current revocation policy on each delivery. If access, integrity or authorization cannot be confirmed, the text alternative remains available. The data Publication Gate remains in **Needs Review**, with data promotion, distribution and restricted artifacts blocked.
+
+[Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a standalone offline RAG demo with a synthetic contract, verifiable citations and authenticated read-only MCP on loopback. Azure Foundry, Microsoft Entra ID, versioned agents and FinOps were validated separately in the private pilot.
 
 To run locally, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries and `python -m pytest tests` for the test entry point.
