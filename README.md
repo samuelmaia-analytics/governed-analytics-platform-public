@@ -20,7 +20,7 @@ A aplicação usa acesso de leitura com menor privilégio, valida o SHA-256 auto
 
 O Publication Gate de dados segue em **Needs Review**. A promoção e a distribuição de dados, os exports internos e os demais artefatos restritos permanecem bloqueados.
 
-O [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) oferece uma demonstração independente e offline de RAG com contrato sintético, citações verificáveis e MCP de leitura autenticado em loopback. A integração com Azure Foundry, Microsoft Entra ID, agentes versionados e FinOps foi validada separadamente no piloto privado.
+O [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) oferece uma demonstração independente e offline de RAG com contrato sintético, citações verificáveis e MCP de leitura autenticado em loopback. A integração com Azure Foundry foi validada em um piloto privado, com um agente versionado e autenticação via Microsoft Entra ID. Os controles persistentes de FinOps foram validados localmente. O Publication Gate decide sobre publicação independentemente das respostas do assistente.
 
 ## Execução e documentação
 
@@ -38,6 +38,6 @@ The [official Streamlit app](https://governed-analytics-platform.streamlit.app/)
 
 The app reads the two authorized SVGs with least-privilege access, checks the exact SHA-256 and consults the current revocation policy on each delivery. If access, integrity or authorization cannot be confirmed, the text alternative remains available. The data Publication Gate remains in **Needs Review**, with data promotion, distribution and restricted artifacts blocked.
 
-[Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a standalone offline RAG demo with a synthetic contract, verifiable citations and authenticated read-only MCP on loopback. Azure Foundry, Microsoft Entra ID, versioned agents and FinOps were validated separately in the private pilot.
+[Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a standalone offline RAG demo with a synthetic contract, verifiable citations and authenticated read-only MCP on loopback. The Azure Foundry integration was validated in a private pilot with a versioned agent and Microsoft Entra ID authentication. Persistent FinOps controls were validated locally. The Publication Gate makes publication decisions independently of assistant responses.
 
 To run locally, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries and `python -m pytest tests` for the test entry point.
