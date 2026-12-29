@@ -4,13 +4,17 @@ import ast
 import inspect
 import json
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
+import app.components.n8n_executions as n8n_executions
 import app.pages.n8n_automation as n8n_page
+from app.i18n import LOCALE_EN_US, LOCALE_PT_BR, Locale
 
 
 class _FakeMetricColumn:
@@ -400,8 +404,9 @@ def test_local_demo_uses_only_local_nodes_without_credentials() -> None:
 
 def test_local_demo_failures_reach_the_error_workflow() -> None:
     pipeline = _local_workflow("pipeline.json")
-    assert pipeline["settings"]["errorWorkflow"] == (
-        _local_workflow("error_handler.json")["id"]
+    assert (
+        pipeline["settings"]["errorWorkflow"]
+        == (_local_workflow("error_handler.json")["id"])
     )
     approved, rejected = pipeline["connections"]["Quality Approved?"]["main"]
     assert [link["node"] for link in approved] == ["Run LGPD Classification"]
@@ -425,3 +430,59 @@ def test_local_demo_is_reachable_only_from_this_computer() -> None:
     compose = (_LOCAL_DEMO_DIR / "compose.yml").read_text(encoding="utf-8")
     assert '"127.0.0.1:${N8N_PORT:-5678}:5678"' in compose
     assert "read_only: true" in compose
+
+
+def test_recorded_executions_match_the_evidence() -> None:
+    evidence = _local_workflow("evidence/executions.json")["executions"]
+    assert len(evidence) == len(n8n_executions.RECORDED_EXECUTIONS)
+    for shown, recorded in zip(
+        n8n_executions.RECORDED_EXECUTIONS, evidence, strict=True
+    ):
+        start = datetime.fromisoformat(recorded["started_at"])
+        stop = datetime.fromisoformat(recorded["stopped_at"])
+        assert recorded["started_by"] == "trigger"
+        assert shown.started_at == start
+        assert shown.duration_ms == round((stop - start).total_seconds() * 1000)
+        assert shown.succeeded == (recorded["status"] == "success")
+        assert shown.last_step == recorded["last_step"]
+        if quality := recorded.get("quality"):
+            total, failed = quality["total_checks"], quality["failed_checks"]
+            count = failed or total
+            assert f"{count} de {total}" in shown.outcome_pt
+            assert f"{count} of {total}" in shown.outcome_en
+
+
+@pytest.mark.parametrize(
+    ("locale", "heading", "notice", "scenario", "details"),
+    [
+        (
+            LOCALE_PT_BR,
+            "Execuções registradas",
+            "não um status ao vivo",
+            "Dados completos",
+            "27,8 s · 29/12/2026 19:03 (Brasília)",
+        ),
+        (
+            LOCALE_EN_US,
+            "Recorded executions",
+            "not a live status",
+            "Complete data",
+            "27.8 s · 2026-12-29 19:03 (Brasília)",
+        ),
+    ],
+)
+def test_public_page_shows_recorded_executions(
+    locale: Locale, heading: str, notice: str, scenario: str, details: str
+) -> None:
+    def page(locale: str) -> None:
+        from app.pages.public_integrations import render_public_automation
+
+        render_public_automation(locale)
+
+    app = AppTest.from_function(page, args=(locale,)).run()
+
+    assert not app.exception
+    assert heading in [item.value for item in app.subheader]
+    assert any(notice in item.value for item in app.markdown)
+    assert f"**{scenario}**" in [item.value for item in app.markdown]
+    assert details in [item.value for item in app.caption]

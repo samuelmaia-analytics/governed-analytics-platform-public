@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import streamlit as st
 
+from app.components.n8n_executions import render_recorded_executions
+from app.i18n import LOCALE_PT_BR
 from streamlit_shared import (
     DOCS_DIR,
     PIPELINE_LOG_PATH,
@@ -150,6 +152,8 @@ def render_n8n_automation() -> None:
         "Endpoint HTTP: não configurado neste template.",
     ):
         st.write(f"- {item}")
+
+    render_recorded_executions(LOCALE_PT_BR)
 
     st.markdown("## Artefatos")
     st.caption(
