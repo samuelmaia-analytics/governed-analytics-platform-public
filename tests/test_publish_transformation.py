@@ -35,7 +35,7 @@ def _source_frame() -> pd.DataFrame:
 
 def test_pseudonymize_is_deterministic_and_preserves_na() -> None:
     assert transformation.pseudonymize("abc", "order_id") == (
-        "order_id_6fb07f174b0fea0e"
+        "order_id_f964e7969496cf84"
     )
     assert transformation.pseudonymize(pd.NA, "order_id") is pd.NA
 

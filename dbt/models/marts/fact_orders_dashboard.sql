@@ -8,9 +8,9 @@ with fact as (
 
 select
     -- Identificadores pseudonimizados (sem exposição de PII direta)
-    'order_id_' || left(sha256('order_id:' || order_id), 16) as order_id,
+    gap_pseudonymize(order_id, 'order_id') as order_id,
     order_item_id,
-    'customer_unique_id_' || left(sha256('customer_unique_id:' || customer_unique_id), 16) as customer_unique_id,
+    gap_pseudonymize(customer_unique_id, 'customer_unique_id') as customer_unique_id,
 
     -- Status e datas de ciclo de vida
     coalesce(order_status, 'unknown') as order_status,
@@ -28,7 +28,7 @@ select
     is_first_order,
 
     -- Seller anonimizado (chave substituída, sem ID bruto)
-    'seller_id_' || left(sha256('seller_id:' || seller_id), 16) as seller_key,
+    gap_pseudonymize(seller_id, 'seller_id') as seller_key,
     coalesce(seller_volume_tier, 'long_tail') as seller_volume_tier,
     seller_order_count,
     seller_avg_delivery_days,

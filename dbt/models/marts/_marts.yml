@@ -46,7 +46,7 @@ models:
     description: >
       Camada publicada para consumo do dashboard executivo.
       Colunas sensíveis removidas ou pseudonimizadas: customer_id e
-      seller_id substituídos por hashes; cidade e CEP omitidos.
+      seller_id substituídos por pseudônimos com chave; cidade e CEP omitidos.
       Granularidade: order_id + order_item_id.
     config:
       tags: ["published", "dashboard"]

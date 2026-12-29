@@ -9,6 +9,7 @@ transformações do pipeline Python em SQL declarativo com dbt + DuckDB.
 dbt/
 ├── dbt_project.yml          # Configuração do projeto
 ├── profiles.yml             # Perfil de conexão DuckDB
+├── udf/                     # Função Python de pseudonimização com chave
 └── models/
     ├── staging/             # Uma model por tabela fonte (view)
     │   ├── _sources.yml     # Fontes externas (CSVs)
@@ -46,6 +47,9 @@ cd dbt
 # Definir o caminho dos CSVs de origem
 export OLIST_RAW_PATH="../data/raw/landing/olist"   # Linux/macOS
 set OLIST_RAW_PATH=..\data\raw\landing\olist        # Windows
+
+# O mart publicado exige GAP_PSEUDONYMIZATION_KEY no ambiente ou no .env da raiz
+# (README principal). A chave não aparece no SQL compilado nem nos artefatos.
 
 # Compilar e executar todos os modelos
 dbt build --profiles-dir .

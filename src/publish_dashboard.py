@@ -20,7 +20,6 @@ from src.config import (
     ROOT_DIR,
 )
 from src.data_classification import CLASSIFICATION_ROWS
-from src.ingest import configure_logging
 from src.publish_components import outputs as _outputs
 from src.publish_components import pipeline as _pipeline
 from src.publish_components import privacy as _privacy
@@ -32,6 +31,11 @@ from src.publish_components.models import (
 )
 
 LOGGER = logging.getLogger(__name__)
+GATE_REQUIRED_MESSAGE = (
+    "Execução recusada: as etapas 'publish' e 'bi' exigem o gate do PostgreSQL. "
+    "Use: python scripts/run_governance_pipeline.py "
+    "--steps build quality publish semantic, com 'bi' ao final se for exportar"
+)
 SOURCE_FACT_PATH = ANALYTICS_DIR / "fact_orders_enriched.parquet"
 PUBLISHED_PARQUET_PATH = PUBLISHED_DASHBOARD_DIR / "fact_orders_dashboard.parquet"
 PUBLISHED_CSV_PATH = PUBLISHED_DASHBOARD_DIR / "fact_orders_dashboard.csv"
@@ -259,5 +263,4 @@ def run_publish_dashboard(
 
 
 if __name__ == "__main__":
-    configure_logging()
-    run_publish_dashboard()
+    raise SystemExit(GATE_REQUIRED_MESSAGE)

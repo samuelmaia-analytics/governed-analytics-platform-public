@@ -649,3 +649,67 @@ def test_blocked_gate_finishes_wrapper_as_failed_and_keeps_payload(
     assert "Publication Gate" in str(finished["error_message"])
     assert payload["publication_gate"]["decision"] == "BLOCKED"
     assert payload["status"] == "failed"
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [["bi"], ["quality", "bi"], ["bi", "quality", "publish"], ["quality", "bi", "publish", "bi"]],
+)
+def test_power_bi_export_requires_an_earlier_publish_in_the_same_run(
+    monkeypatch: pytest.MonkeyPatch, steps: list[str]
+) -> None:
+    executed: list[str] = []
+    monkeypatch.setattr(
+        runner,
+        "run_selected_steps",
+        lambda selected, **_kwargs: executed.extend(selected) or [],
+    )
+
+    with pytest.raises(RuntimeError, match="'bi'"):
+        runner.execute_governed_steps(
+            selected_steps=steps,
+            continue_on_error=False,
+            postgres_run_id=42,
+            governance_context=PipelineGovernanceContext("run-current"),
+        )
+
+    assert executed == []
+
+
+@pytest.mark.parametrize(("failed", "exported"), [(0, True), (1, False)])
+def test_power_bi_export_runs_only_after_an_approved_gate(
+    monkeypatch: pytest.MonkeyPatch, failed: int, exported: bool
+) -> None:
+    executed: list[str] = []
+    empty = pd.DataFrame({"order_id": ["synthetic"]})
+    quality = _quality_results(pass_checks=2, fail_checks=failed)
+
+    def run_steps(selected: list[str], **_kwargs: object) -> list[object]:
+        executed.extend(selected)
+        if "quality" in selected:
+            context = platform_pipeline._ACTIVE_GOVERNANCE_CONTEXT.get()
+            assert context is not None
+            context.record_quality(quality)
+        return []
+
+    monkeypatch.setattr(runner, "run_selected_steps", run_steps)
+    monkeypatch.setattr(
+        runner, "persist_quality_results_to_postgres", lambda _run, results: len(results)
+    )
+    monkeypatch.setattr(runner, "save_publication_decision", lambda **_kwargs: True)
+    monkeypatch.setattr(
+        runner,
+        "run_privacy_preflight",
+        lambda: PrivacyPreflightResult(
+            empty, empty, {}, {}, [PrivacyCheck("forbidden_columns_absent", "PASS", "ok")]
+        ),
+    )
+
+    runner.execute_governed_steps(
+        selected_steps=["quality", "publish", "bi"],
+        continue_on_error=False,
+        postgres_run_id=42,
+        governance_context=PipelineGovernanceContext("run-current"),
+    )
+
+    assert ("bi" in executed) is exported

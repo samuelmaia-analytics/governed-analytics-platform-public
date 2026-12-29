@@ -11,8 +11,7 @@ if __package__ is None or __package__ == "":
     sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from src.config import DATA_DIR
-from src.ingest import configure_logging
-from src.publish_dashboard import pseudonymize
+from src.publish_dashboard import GATE_REQUIRED_MESSAGE, pseudonymize
 from src.utils import ensure_directory
 
 LOGGER = logging.getLogger(__name__)
@@ -36,16 +35,11 @@ REQUIRED_SOURCE_COLUMNS = {
     "payment_type_mode",
     "order_status",
     "order_purchase_timestamp",
-    "order_approved_at",
     "order_delivered_customer_date",
     "order_estimated_delivery_date",
     "price",
     "freight_value",
     "total_item_value",
-    "payment_count",
-    "total_payment_value",
-    "max_payment_installments",
-    "review_count",
     "review_score_mean",
     "delivery_time_days",
     "estimated_delay_days",
@@ -305,16 +299,11 @@ def build_fact_sales(
             "customer_key",
             "seller_key",
             "order_purchase_timestamp",
-            "order_approved_at",
             "order_delivered_customer_date",
             "order_estimated_delivery_date",
             "price",
             "freight_value",
             "total_item_value",
-            "payment_count",
-            "total_payment_value",
-            "max_payment_installments",
-            "review_count",
             "review_score_mean",
             "review_available",
             "delivery_time_days",
@@ -507,5 +496,4 @@ def run_export() -> list[ExportArtifact]:
 
 
 if __name__ == "__main__":
-    configure_logging()
-    run_export()
+    raise SystemExit(GATE_REQUIRED_MESSAGE)

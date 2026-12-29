@@ -15,6 +15,7 @@ Dados inconsistentes podem chegar a relatórios executivos quando os critérios 
 | Consultas analíticas e estrutura do PostgreSQL | [`sql/`](sql/) |
 | Contratos de schema, qualidade, privacidade e publicação | [`contracts/`](contracts/) |
 | Publication Gate, com decisões de aprovar, revisar ou bloquear | [`src/publication_gate.py`](src/publication_gate.py) |
+| Códigos publicados com chave secreta (HMAC-SHA-256) | [`src/pseudonymization.py`](src/pseudonymization.py) |
 | Lineage e evidências de execução | [`src/lineage.py`](src/lineage.py) · [`src/publication_provenance/`](src/publication_provenance/) |
 | Aplicação Streamlit | [`app/`](app/) |
 | API FastAPI com autenticação Bearer | [`src/api.py`](src/api.py) |
@@ -27,8 +28,8 @@ O processamento roda localmente. Os workflows de [`.github/workflows/`](.github/
 ## Limites desta edição
 
 - **Dados:** o repositório traz uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
-- **Publication Gate:** `scripts/run_governance_pipeline.py` consulta o gate antes de publicar. `src/run_platform_pipeline.py` executa as etapas sem essa consulta.
-- **Privacidade:** os códigos publicados usam SHA-256 sem chave secreta. Isso é pseudonimização, não anonimização.
+- **Publication Gate:** a publicação e a exportação para o Power BI só rodam por `scripts/run_governance_pipeline.py`, depois de uma decisão aprovada no PostgreSQL. Os outros comandos recusam essas etapas, mas um código Python que importe as funções internas ainda pode contorná-las.
+- **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário exato e os valores do pedido permanecem na camada publicada e podem permitir a reidentificação por cruzamento.
 - **Azure e AWS:** são arquiteturas de referência, sem implantação. As páginas separam o fluxo local (**AS-IS**) da proposta em nuvem (**TO-BE**) e têm descrição em texto. Os diagramas ficam fora deste repositório e só aparecem depois da conferência do SHA-256 e da política de revogação.
 
 ## Execução e documentação
@@ -38,6 +39,14 @@ Com Python 3.11 ou superior e as dependências de `pyproject.toml` instaladas em
 ```bash
 python -m streamlit run app/main.py
 ```
+
+A aplicação não precisa de chave. Para publicar, exportar para o Power BI ou gerar o mart publicado do dbt, crie uma vez a chave dos códigos direto no `.env`, sem exibi-la:
+
+```bash
+python -c "import secrets; open('.env', 'a').write('\nGAP_PSEUDONYMIZATION_KEY=' + secrets.token_hex(32) + '\n')"
+```
+
+Guarde uma cópia em um cofre de senhas e não a envie ao repositório. Sem a chave, essas etapas param com erro. Se ela mudar, todos os códigos mudam e as saídas precisam ser geradas de novo.
 
 Para testar o código, instale também as dependências de desenvolvimento e execute `python -m pytest tests`.
 
@@ -56,10 +65,10 @@ This repository contains the Python pipeline with quarantine and reconciliation 
 Limits of this edition:
 
 - **Data:** the repository ships a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
-- **Publication Gate:** `scripts/run_governance_pipeline.py` consults the gate before publishing. `src/run_platform_pipeline.py` runs the steps without it.
-- **Privacy:** published codes use SHA-256 without a secret key. This is pseudonymization, not anonymization.
+- **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
+- **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Exact order times and values stay in the published layer and may allow reidentification by matching.
 - **Azure and AWS:** reference architectures, not deployments. Each page separates the local workflow (**AS-IS**) from the cloud proposal (**TO-BE**) and has a text description. The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
 
-To run it, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. Run the tests with `python -m pytest tests`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.
+To run it, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. The app needs no key. Publishing, the Power BI export and the published dbt mart need `GAP_PSEUDONYMIZATION_KEY` in `.env`, created with the command shown above. Run the tests with `python -m pytest tests`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.
 
 [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a separate project with its own repository and documentation.
