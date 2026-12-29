@@ -1,11 +1,13 @@
 name: Daily Dashboard Visit
 
-# Opens the public dashboard once a day, as a visitor would, and wakes it up if
+# Opens the public dashboard every morning, as a visitor would, and wakes it up if
 # Streamlit Community Cloud has put it to sleep. No secret or checkout is used.
 on:
   schedule:
-    # 07:30 in Brasília (UTC-3).
-    - cron: "30 10 * * *"
+    # 07:17 and 08:47 in Brasília (UTC-3). GitHub may delay or skip a scheduled
+    # run, so the second visit covers the first.
+    - cron: "17 10 * * *"
+    - cron: "47 11 * * *"
   workflow_dispatch:
 
 permissions: {}
