@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import hashlib
 import re
 
 import pandas as pd
+
+PROTECTED_VALUE = "[protegido]"
 
 
 def mask_email(value: object) -> str:
@@ -36,9 +37,9 @@ def mask_phone(value: object) -> str:
     return f"{'*' * (len(digits) - 4)}{digits[-4:]}"
 
 
-def hash_value(value: object) -> str:
-    text = str(value or "")
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def suppress_value(_value: object) -> str:
+    """Hide the value: a hash of it could be matched against a list of guesses."""
+    return PROTECTED_VALUE
 
 
 def generalize_date_to_year(value: object) -> str:
@@ -58,7 +59,7 @@ def _apply_masking_strategy(column_name: str, series: pd.Series) -> pd.Series:
         return series.map(mask_cnpj)
     if "phone" in lowered or "telefone" in lowered:
         return series.map(mask_phone)
-    return series.map(hash_value)
+    return series.map(suppress_value)
 
 
 def apply_privacy_actions(
@@ -99,7 +100,7 @@ def apply_privacy_actions(
                 )
             else:
                 transformed_df[column_name] = transformed_df[column_name].map(
-                    hash_value
+                    suppress_value
                 )
             metadata_rows.append(
                 {
