@@ -56,9 +56,9 @@ def render_about(locale: Locale) -> None:
     )
     st.header("Developer" if is_en else "Sobre o desenvolvedor")
     st.write(
-        "Samuel Maia — Data Engineer II at Avanade. He develops GAP independently for his portfolio, outside Avanade's product portfolio."
+        "Samuel Maia — Analyst, Data Engineering at Avanade. He develops GAP independently for his portfolio, outside Avanade's product portfolio."
         if is_en
-        else "Samuel Maia — Engenheiro de Dados Pleno na Avanade. Ele desenvolve o GAP de forma independente para seu portfólio pessoal, fora do catálogo de produtos da Avanade."
+        else "Samuel Maia — Analyst, Data Engineering na Avanade. Ele desenvolve o GAP de forma independente para seu portfólio pessoal, fora do catálogo de produtos da Avanade."
     )
     st.link_button("GitHub", PUBLIC_REPOSITORY, icon=":material/code:")
     st.link_button(
