@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from app.components.n8n_executions import render_recorded_executions
 from app.components.ui import PUBLIC_REPOSITORY
 from app.i18n import LOCALE_EN_US, Locale
 
@@ -90,6 +91,7 @@ def render_public_automation(locale: Locale) -> None:
         "Template documentation" if is_en else "Documentação dos templates",
         f"{PUBLIC_REPOSITORY}/tree/main/workflows/n8n",
     )
+    render_recorded_executions(locale)
 
 
 def render_public_snowflake(locale: Locale) -> None:
