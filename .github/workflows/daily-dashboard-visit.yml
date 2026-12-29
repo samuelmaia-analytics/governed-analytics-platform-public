@@ -1,0 +1,103 @@
+name: Daily Dashboard Visit
+
+# Opens the public dashboard once a day, as a visitor would, and wakes it up if
+# Streamlit Community Cloud has put it to sleep. No secret or checkout is used.
+on:
+  schedule:
+    # 07:30 in Brasília (UTC-3).
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-dashboard-visit
+  cancel-in-progress: false
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Open the dashboard
+        env:
+          DASHBOARD_URL: https://governed-analytics-platform.streamlit.app/
+          DASHBOARD_TITLE: Governed Analytics Platform
+          WAIT_SECONDS: "300"
+        run: |
+          cat > "$RUNNER_TEMP/visit.mjs" <<'SCRIPT'
+          import { spawn } from "node:child_process";
+          import { mkdtempSync } from "node:fs";
+          import { tmpdir } from "node:os";
+          import { join } from "node:path";
+
+          const { DASHBOARD_URL, DASHBOARD_TITLE, WAIT_SECONDS, CHROME = "google-chrome" } = process.env;
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          const chrome = spawn(CHROME, [
+            "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
+            "--remote-debugging-port=9222", `--user-data-dir=${mkdtempSync(join(tmpdir(), "visit-"))}`,
+            "about:blank",
+          ], { stdio: "ignore" });
+          chrome.on("error", (error) => { console.error(error.message); process.exit(1); });
+
+          async function openTab() {
+            for (let attempt = 0; attempt < 60; attempt += 1) {
+              try {
+                const tabs = await (await fetch("http://127.0.0.1:9222/json/list")).json();
+                const tab = tabs.find((item) => item.type === "page");
+                if (tab) return tab.webSocketDebuggerUrl;
+              } catch { /* The browser is still starting. */ }
+              await sleep(500);
+            }
+            throw new Error("The browser did not start.");
+          }
+
+          // The app runs in a same-origin frame; the wake-up button is outside it.
+          const inspectPage = `(() => {
+            const frames = [...document.querySelectorAll("iframe")]
+              .map((frame) => { try { return frame.contentDocument; } catch { return null; } });
+            const text = [document, ...frames].map((page) => page?.body?.innerText ?? "").join("\\n");
+            if (text.includes(${JSON.stringify(DASHBOARD_TITLE)})) return "ready";
+            const button = [...document.querySelectorAll("button")]
+              .find((item) => /get this app back up/i.test(item.innerText));
+            if (button && !button.disabled) { button.click(); return "waking"; }
+            return "loading";
+          })()`;
+
+          async function visit() {
+            const socket = new WebSocket(await openTab());
+            await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
+            let id = 0;
+            const pending = new Map();
+            socket.onmessage = ({ data }) => {
+              const message = JSON.parse(data);
+              pending.get(message.id)?.(message.result);
+              pending.delete(message.id);
+            };
+            const send = (method, params) => new Promise((resolve) => {
+              id += 1;
+              pending.set(id, resolve);
+              socket.send(JSON.stringify({ id, method, params }));
+            });
+
+            await send("Page.navigate", { url: DASHBOARD_URL });
+            const started = Date.now();
+            let previous;
+            while (Date.now() - started < Number(WAIT_SECONDS) * 1000) {
+              await sleep(2000);
+              const state = (await send("Runtime.evaluate", { expression: inspectPage }))?.result?.value;
+              const elapsed = Math.round((Date.now() - started) / 1000);
+              if (state !== previous) console.log(`${elapsed}s: ${state}`);
+              if (state === "ready") return true;
+              previous = state;
+            }
+            return false;
+          }
+
+          const ready = await visit().catch((error) => { console.error(error.message); return false; });
+          chrome.kill();
+          console.log(ready ? "The dashboard is online." : "The dashboard did not open.");
+          process.exit(ready ? 0 : 1);
+          SCRIPT
+          # The flag is only needed by Node.js 20; later versions accept it.
+          node --experimental-websocket "$RUNNER_TEMP/visit.mjs"
