@@ -43,6 +43,8 @@ def _compliant_source() -> pd.DataFrame:
             "order_id": ["order"],
             "customer_unique_id": ["customer"],
             "seller_id": ["seller"],
+            "order_approved_at": [1],
+            "order_delivered_carrier_date": [1],
             "customer_state": [None],
             "seller_state": [None],
             "order_status": [None],

@@ -69,9 +69,14 @@ def derive_columns(fact_table: pd.DataFrame) -> pd.DataFrame:
 
     seller_order_count = enriched.groupby("seller_id")["order_id"].transform("nunique")
     enriched["seller_order_count"] = seller_order_count.astype("Int64")
-    enriched["seller_avg_delivery_days"] = enriched.groupby("seller_id")[
-        "delivery_time_days"
-    ].transform("mean")
+    # Published as is: whole days, before inconsistent rows are removed, as in dbt.
+    delivery_days = (
+        enriched["order_delivered_customer_date"].dt.normalize()
+        - enriched["order_purchase_timestamp"].dt.normalize()
+    ).dt.days
+    enriched["seller_avg_delivery_days"] = delivery_days.groupby(
+        enriched["seller_id"]
+    ).transform("mean")
     enriched["seller_delay_rate"] = enriched.groupby("seller_id")[
         "is_delayed"
     ].transform("mean")

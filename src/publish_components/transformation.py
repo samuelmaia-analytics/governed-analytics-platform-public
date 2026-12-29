@@ -7,6 +7,7 @@ import pandas as pd
 
 from src.lgpd_policy import load_policy, validate_policy_shape
 from src.pseudonymization import keyed_pseudonym
+from src.publish_components.dates import remove_time_of_day
 
 
 def pseudonymize(value: object, prefix: str) -> object:
@@ -32,7 +33,7 @@ def build_published_dashboard_table(
     pseudonymized_columns: dict[str, str],
     published_columns: list[str],
 ) -> pd.DataFrame:
-    published = df.copy()
+    published = remove_time_of_day(df)
 
     for source_column, prefix in pseudonymized_columns.items():
         published[source_column] = published[source_column].map(

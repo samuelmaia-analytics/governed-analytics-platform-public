@@ -156,7 +156,11 @@ filtered as (
     where order_purchase_timestamp is not null
       and price          >= 0
       and freight_value  >= 0
-      and (delivery_time_days is null or delivery_time_days >= 0)
+      -- Full timestamps: a same-day delivery before the purchase is also invalid.
+      and (
+          order_delivered_customer_date is null
+          or order_delivered_customer_date >= order_purchase_timestamp
+      )
 )
 
 select * from filtered

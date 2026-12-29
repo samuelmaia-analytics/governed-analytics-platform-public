@@ -94,8 +94,12 @@ def build_seller_slice(
         delivered = pd.to_datetime(df["order_delivered_customer_date"], errors="coerce")
         estimated = pd.to_datetime(df["order_estimated_delivery_date"], errors="coerce")
         # An item without both dates cannot establish whether its delivery was late.
+        # Published dates have no time, so `is_delayed`, computed from the full
+        # timestamps, decides deliveries made on the estimated day.
+        same_day = delivered.dt.normalize().eq(estimated.dt.normalize())
+        late = delivered.gt(estimated) | (same_day & df["is_delayed"].eq(True))
         df = df.assign(
-            observed_delay=delivered.gt(estimated).astype(float).where(
+            observed_delay=late.astype(float).where(
                 delivered.notna() & estimated.notna()
             )
         )

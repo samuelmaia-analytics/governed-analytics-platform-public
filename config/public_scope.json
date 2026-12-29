@@ -224,7 +224,8 @@
     "tests/test_synthetic_public_demo.py",
     "tests/test_workflow_policy_validation.py",
     "tests/conftest.py",
-    "tests/test_pseudonymization.py"
+    "tests/test_pseudonymization.py",
+    "tests/test_published_dates.py"
   ],
   "readme_source": "docs/governance/public_readme.md"
 }

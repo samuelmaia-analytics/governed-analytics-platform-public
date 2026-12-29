@@ -16,6 +16,8 @@ def test_build_published_dashboard_table_minimizes_sensitive_columns_and_pseudon
             "customer_unique_id": ["cust-uniq-1"],
             "product_id": ["product-1"],
             "seller_id": ["seller-1"],
+            "order_approved_at": [pd.Timestamp("2018-01-01")],
+            "order_delivered_carrier_date": [pd.Timestamp("2018-01-02")],
             "order_status": ["delivered"],
             "order_purchase_timestamp": [pd.Timestamp("2018-01-01 10:00:00")],
             "order_delivered_customer_date": [pd.Timestamp("2018-01-05 13:00:00")],
