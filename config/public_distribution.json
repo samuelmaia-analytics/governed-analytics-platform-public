@@ -22,8 +22,8 @@
     },
     {
       "dataset": "docs/architecture/semantic_layer.md",
-      "version": "4a8ce136ef3b891a413fe49d611234f4dc0a5e7fc8fc9b00cd440c8c50d8738e",
-      "sha256": "4a8ce136ef3b891a413fe49d611234f4dc0a5e7fc8fc9b00cd440c8c50d8738e",
+      "version": "98743820d0dff5eccb2f47da27286dac9f478a9300a50979011601b97666405e",
+      "sha256": "98743820d0dff5eccb2f47da27286dac9f478a9300a50979011601b97666405e",
       "purpose": "documentation_preview",
       "audience": "public",
       "status": "Approved",
