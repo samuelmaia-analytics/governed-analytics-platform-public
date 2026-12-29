@@ -23,6 +23,7 @@ updates:
           - "streamlit"
           - "altair"
           - "fastapi"
+          - "starlette"
           - "uvicorn"
           - "duckdb"
           - "pyarrow"
