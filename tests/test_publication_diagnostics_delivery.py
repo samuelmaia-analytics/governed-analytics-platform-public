@@ -7,11 +7,12 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
+import scripts.run_governance_pipeline as runner
 import src.run_platform_pipeline as pipeline
 from app.pages.publication_governance import load_publication_governance_snapshot
 from src.monitoring_components.models import MonitoringCheckResult
 from src.observability_components.models import ObservabilityCheck
-from src.publish_components.models import PrivacyCheck
+from src.publish_components.models import PrivacyCheck, PrivacyPreflightResult
 from src.quality_components.models import QualityCheckResult
 from src.schema_contract_components.models import ContractCheck
 
@@ -23,7 +24,7 @@ def test_cli_produces_same_run_evidence_readable_by_page(
     monkeypatch.setattr(
         "sys.argv",
         [
-            "run_platform_pipeline",
+            "run_governance_pipeline",
             "--steps",
             "contracts",
             "quality",
@@ -34,9 +35,22 @@ def test_cli_produces_same_run_evidence_readable_by_page(
             "--record-content-provenance",
         ],
     )
-    monkeypatch.setattr(pipeline, "configure_logging", lambda: None)
-    monkeypatch.setattr(pipeline, "PATHS", SimpleNamespace(validate=lambda: None))
-    monkeypatch.setattr(pipeline, "save_pipeline_execution_report", lambda *_a: None)
+    monkeypatch.setattr(runner, "configure_logging", lambda: None)
+    monkeypatch.setattr(runner, "load_config", lambda _path: {})
+    monkeypatch.setattr(runner, "start_pipeline_run", lambda **_kw: 42)
+    monkeypatch.setattr(runner, "finish_pipeline_run", lambda **_kw: None)
+    monkeypatch.setattr(runner, "save_quality_results", lambda **_kw: 1)
+    decisions: list[str] = []
+    monkeypatch.setattr(
+        runner,
+        "save_publication_decision",
+        lambda **kwargs: decisions.append(kwargs["decision"]),
+    )
+    monkeypatch.setattr(
+        runner,
+        "save_pipeline_execution_report",
+        lambda *_a: (tmp_path / "results.json", tmp_path / "report.md"),
+    )
     monkeypatch.setattr(
         pipeline, "load_fact_table", lambda: pd.DataFrame({"price": [10.0]})
     )
@@ -65,17 +79,21 @@ def test_cli_produces_same_run_evidence_readable_by_page(
         }
     )
     published = source[["order_id", "order_item_id", "price"]].copy()
+    privacy_checks = [
+        PrivacyCheck("forbidden_columns_absent", "PASS", "ok"),
+        PrivacyCheck("classification_leakage", "PASS", "ok"),
+        PrivacyCheck("pseudonymized__order_id", "PASS", "synthetic token"),
+    ]
+    monkeypatch.setattr(
+        runner,
+        "run_privacy_preflight",
+        lambda: PrivacyPreflightResult(source, published, {}, {}, privacy_checks),
+    )
     monkeypatch.setattr(
         pipeline,
         "run_publish_dashboard",
         lambda *, capture_privacy_material_fn: capture_privacy_material_fn(
-            source,
-            published,
-            [
-                PrivacyCheck("forbidden_columns_absent", "PASS", "ok"),
-                PrivacyCheck("classification_leakage", "PASS", "ok"),
-                PrivacyCheck("pseudonymized__order_id", "PASS", "synthetic token"),
-            ],
+            source, published, privacy_checks
         ),
     )
     monkeypatch.setattr(
@@ -127,8 +145,9 @@ def test_cli_produces_same_run_evidence_readable_by_page(
             pipeline, name, redirect(getattr(pipeline, name), destination)
         )
 
-    pipeline.main()
+    runner.main()
 
+    assert decisions == ["APPROVED"]
     records = [json.loads(path.read_text(encoding="utf-8")) for path in paths.values()]
     assert len({record["run_id"] for record in records}) == 1
     assert records[0]["evaluated"] is True
@@ -166,7 +185,7 @@ def test_cli_produces_same_run_evidence_readable_by_page(
 def test_diagnostic_flags_reset_when_metadata_fails(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("sys.argv", ["pipeline", "--record-shadow-telemetry"])
+    monkeypatch.setattr("sys.argv", ["pipeline", "--steps", "monitor", "--record-shadow-telemetry"])
     monkeypatch.setattr(pipeline, "configure_logging", lambda: None)
     monkeypatch.setattr(pipeline, "PATHS", SimpleNamespace(validate=lambda: None))
     monkeypatch.setattr(pipeline, "run_selected_steps", lambda *_a, **_kw: [])

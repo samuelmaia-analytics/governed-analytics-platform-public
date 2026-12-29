@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import subprocess
+import sys
 from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
 
 import src.run_platform_pipeline as pipeline
 from src.run_platform_pipeline import PIPELINE_STEPS, resolve_steps
@@ -111,3 +116,44 @@ def test_build_run_metadata_contains_enterprise_runtime_context(monkeypatch) -> 
     assert metadata.python_version == "3.11.9"
     assert metadata.platform == "Windows-Enterprise"
     assert metadata.git_commit == "deadbee"
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [[], ["--steps"], ["--steps", "publish"], ["--steps", "build", "quality", "publish"],
+     ["--steps", "publish", "--continue-on-error"], ["--steps", "bi"],
+     ["--steps", "catalog", "queries", "bi"]],
+)
+def test_cli_refuses_gated_steps_without_the_postgres_gate(monkeypatch, arguments) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr("sys.argv", ["run_platform_pipeline.py", *arguments])
+    monkeypatch.setattr(pipeline, "configure_logging", lambda: calls.append("logging"))
+    monkeypatch.setattr(
+        pipeline, "run_selected_steps", lambda *_a, **_kw: calls.append("run") or []
+    )
+    monkeypatch.setattr(
+        pipeline, "save_pipeline_execution_report", lambda *_a: calls.append("report")
+    )
+
+    with pytest.raises(SystemExit) as refused:
+        pipeline.main()
+
+    # A string code is printed to stderr and exits with status 1.
+    assert "scripts/run_governance_pipeline.py" in str(refused.value.code)
+    assert calls == []
+
+
+@pytest.mark.parametrize("module", ["src.publish_dashboard", "src.export_power_bi"])
+def test_gated_modules_refuse_direct_execution(module: str) -> None:
+    completed = subprocess.run(
+        [sys.executable, "-m", module],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+    )
+
+    assert completed.returncode == 1
+    assert "scripts/run_governance_pipeline.py" in completed.stderr

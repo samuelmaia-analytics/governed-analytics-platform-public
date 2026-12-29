@@ -222,7 +222,9 @@
     "tests/test_snowflake_connector.py",
     "tests/test_snowflake_explorer_page.py",
     "tests/test_synthetic_public_demo.py",
-    "tests/test_workflow_policy_validation.py"
+    "tests/test_workflow_policy_validation.py",
+    "tests/conftest.py",
+    "tests/test_pseudonymization.py"
   ],
   "readme_source": "docs/governance/public_readme.md"
 }

@@ -56,7 +56,7 @@ def _source_frame() -> pd.DataFrame:
 def test_privacy_result_models_and_pseudonymization_are_stable(tmp_path: Path) -> None:
     pseudonymized_value = publication.pseudonymize("abc", "order_id")
 
-    assert pseudonymized_value == "order_id_6fb07f174b0fea0e"
+    assert pseudonymized_value == "order_id_f964e7969496cf84"
     assert publication.pseudonymize("abc", "order_id") == pseudonymized_value
     assert publication.pseudonymize(pd.NA, "order_id") is pd.NA
     assert [field.name for field in fields(publication.PrivacyCheck)] == [

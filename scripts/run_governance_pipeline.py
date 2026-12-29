@@ -36,6 +36,7 @@ from src.infrastructure.postgres.publication_decision_repository import (
 from src.infrastructure.postgres.quality_repository import (
     save_quality_results,
 )
+from src.pseudonymization import load_pseudonymization_key
 from src.publication_gate import (
     OperationalPublicationGateDecision,
     evaluate_operational_publication_gate,
@@ -46,6 +47,8 @@ from src.quality_components.models import QualityCheckResult
 from src.run_platform_pipeline import (
     StepExecution,
     activate_pipeline_governance_context,
+    activate_telemetry,
+    add_telemetry_arguments,
     build_pipeline_run_id,
     build_run_metadata,
     resolve_steps,
@@ -104,6 +107,8 @@ def parse_args() -> argparse.Namespace:
         "--continue-on-error",
         action="store_true",
     )
+
+    add_telemetry_arguments(parser)
 
     return parser.parse_args()
 
@@ -168,6 +173,15 @@ def split_pipeline_for_gate(
     list[str],
     list[str],
 ]:
+    if "bi" in selected_steps and (
+        "publish" not in selected_steps
+        or selected_steps.index("bi") < selected_steps.index("publish")
+    ):
+        raise RuntimeError(
+            "Publication Gate recusou a execução: a etapa 'bi' deve ser "
+            "executada depois de 'publish', na mesma execução."
+        )
+
     if "publish" not in selected_steps:
         return (
             selected_steps,
@@ -295,6 +309,9 @@ def main() -> None:
 
     selected_steps = resolve_steps(args.steps or _configured_steps(config))
 
+    if {"publish", "bi"} & set(selected_steps):
+        load_pseudonymization_key()
+
     configure_logging()
 
     started_at = datetime.now(UTC)
@@ -321,12 +338,13 @@ def main() -> None:
     )
 
     try:
-        outcome = execute_governed_steps(
-            selected_steps=selected_steps,
-            continue_on_error=continue_on_error,
-            postgres_run_id=postgres_run_id,
-            governance_context=governance_context,
-        )
+        with activate_telemetry(args):
+            outcome = execute_governed_steps(
+                selected_steps=selected_steps,
+                continue_on_error=continue_on_error,
+                postgres_run_id=postgres_run_id,
+                governance_context=governance_context,
+            )
         executions.extend(outcome.executions)
         publication_gate = outcome.publication_gate
         quality_results_persisted = outcome.quality_results_persisted

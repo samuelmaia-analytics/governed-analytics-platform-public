@@ -67,6 +67,7 @@ from src.publication_shadow.manifest_capture_diagnostics import (
 )
 from src.publish_components.models import PrivacyCheck
 from src.publish_dashboard import (
+    GATE_REQUIRED_MESSAGE,
     build_published_dashboard_table,
     load_internal_fact,
     run_publish_dashboard,
@@ -158,6 +159,9 @@ PIPELINE_RESULTS_PATH = OPS_DIR / "operational_job_results.json"
 PIPELINE_REPORT_PATH = DOCS_DIR / "reports" / "operational_job_report.md"
 StepHandler = Callable[[], object]
 
+# These steps release data for consumption and need an approved gate decision.
+GATED_STEPS = frozenset({"publish", "bi"})
+
 
 _ACTIVE_GOVERNANCE_CONTEXT: ContextVar[PipelineGovernanceContext | None] = ContextVar(
     "pipeline_governance_context", default=None
@@ -190,6 +194,33 @@ _ACTIVE_CONTENT_PROVENANCE_ENABLED: ContextVar[bool] = ContextVar(
 )
 _ACTIVE_SHADOW_ENABLED: ContextVar[bool] = ContextVar("shadow_telemetry", default=False)
 _ACTIVE_DUAL_ENABLED: ContextVar[bool] = ContextVar("dual_telemetry", default=False)
+_TELEMETRY_FLAGS: tuple[tuple[str, ContextVar[bool]], ...] = (
+    ("record_shadow_telemetry", _ACTIVE_SHADOW_ENABLED),
+    ("record_dual_privacy_telemetry", _ACTIVE_DUAL_ENABLED),
+    ("record_content_provenance", _ACTIVE_CONTENT_PROVENANCE_ENABLED),
+)
+
+
+def add_telemetry_arguments(parser: argparse.ArgumentParser) -> None:
+    for name, _variable in _TELEMETRY_FLAGS:
+        parser.add_argument(
+            "--" + name.replace("_", "-"),
+            action="store_true",
+            help="Persiste diagnostico da execucao atual, sem alterar a autoridade de publicacao.",
+        )
+
+
+@contextmanager
+def activate_telemetry(args: argparse.Namespace) -> Iterator[None]:
+    tokens = [
+        (variable, variable.set(bool(getattr(args, name, False))))
+        for name, variable in _TELEMETRY_FLAGS
+    ]
+    try:
+        yield
+    finally:
+        for variable, token in reversed(tokens):
+            variable.reset(token)
 
 
 def _capture_publish_material(
@@ -555,7 +586,10 @@ def parse_args() -> argparse.Namespace:
         "--steps",
         nargs="*",
         choices=[step.name for step in PIPELINE_STEPS],
-        help="Lista opcional de etapas para executar. Se omitido, executa o pipeline completo.",
+        help=(
+            "Etapas para executar. As etapas publish e bi e o pipeline completo exigem "
+            "scripts/run_governance_pipeline.py."
+        ),
     )
     parser.add_argument(
         "--list-steps",
@@ -567,16 +601,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Continua a execução mesmo quando uma etapa falha e consolida as falhas no relatório final.",
     )
-    for flag in (
-        "--record-shadow-telemetry",
-        "--record-dual-privacy-telemetry",
-        "--record-content-provenance",
-    ):
-        parser.add_argument(
-            flag,
-            action="store_true",
-            help="Persiste diagnostico da execucao atual, sem alterar a autoridade de publicacao.",
-        )
+    add_telemetry_arguments(parser)
     return parser.parse_args()
 
 
@@ -801,32 +826,26 @@ def main() -> None:
         list_steps()
         return
 
+    selected_steps = resolve_steps(args.steps)
+    if GATED_STEPS.intersection(selected_steps):
+        raise SystemExit(GATE_REQUIRED_MESSAGE)
+
     configure_logging()
     PATHS.validate()
-    selected_steps = resolve_steps(args.steps)
     LOGGER.info("Pipeline selecionado: %s", ", ".join(selected_steps))
     started_at = datetime.now(UTC)
     context = PipelineGovernanceContext(
         run_id=build_pipeline_run_id(started_at),
         started_at=started_at,
     )
-    diagnostic_tokens = [
-        (variable, variable.set(bool(getattr(args, name, False))))
-        for variable, name in (
-            (_ACTIVE_CONTENT_PROVENANCE_ENABLED, "record_content_provenance"),
-            (_ACTIVE_SHADOW_ENABLED, "record_shadow_telemetry"),
-            (_ACTIVE_DUAL_ENABLED, "record_dual_privacy_telemetry"),
-        )
-    ]
     with activate_pipeline_governance_context(context):
         executions: list[StepExecution] = []
         try:
-            executions = run_selected_steps(
-                selected_steps, continue_on_error=args.continue_on_error
-            )
+            with activate_telemetry(args):
+                executions = run_selected_steps(
+                    selected_steps, continue_on_error=args.continue_on_error
+                )
         finally:
-            for variable, token in reversed(diagnostic_tokens):
-                variable.reset(token)
             completed_at = datetime.now(UTC)
             metadata = build_run_metadata(started_at, completed_at)
             save_pipeline_execution_report(selected_steps, executions, metadata)

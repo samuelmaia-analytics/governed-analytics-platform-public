@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Callable
 from typing import Any, cast
 
 import pandas as pd
 
 from src.lgpd_policy import load_policy, validate_policy_shape
+from src.pseudonymization import keyed_pseudonym
 
 
 def pseudonymize(value: object, prefix: str) -> object:
     if cast(Callable[[object], bool], pd.isna)(value):
         return pd.NA
-    digest = hashlib.sha256(f"{prefix}:{value}".encode("utf-8")).hexdigest()[:16]
-    return f"{prefix}_{digest}"
+    return keyed_pseudonym(str(value), prefix)
 
 
 def load_domain_policy(contract: dict[str, Any]) -> dict[str, Any]:

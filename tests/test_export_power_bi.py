@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from dataclasses import fields
+
 import pandas as pd
 
 from src.export_power_bi import build_export_bundle, validate_export_bundle
+from src.publish_dashboard import load_privacy_contract
 
 
 def build_source_df() -> pd.DataFrame:
@@ -126,3 +129,18 @@ def test_validate_export_bundle_accepts_consistent_model() -> None:
         .isin(bundle.dim_order_status["order_status_key"])
         .all()
     )
+
+
+def test_exports_exclude_every_column_forbidden_by_the_privacy_contract() -> None:
+    source = build_source_df()
+    forbidden = set(load_privacy_contract()["forbidden_columns"])
+    # The source must contain restricted columns for this check to be meaningful.
+    assert {"order_approved_at", "payment_count", "review_count"} <= forbidden & set(source)
+
+    bundle = build_export_bundle(source)
+
+    leaked = {
+        item.name: sorted(forbidden & set(getattr(bundle, item.name).columns))
+        for item in fields(bundle)
+    }
+    assert leaked == {item.name: [] for item in fields(bundle)}

@@ -7,3 +7,9 @@ olist_analytics:
       threads: 4
       extensions:
         - parquet
+      module_paths:
+        # Relative to the working directory: dbt/ or the repository root.
+        - udf
+        - dbt/udf
+      plugins:
+        - module: gap_pseudonymization
