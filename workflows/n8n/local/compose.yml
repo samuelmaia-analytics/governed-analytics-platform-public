@@ -1,0 +1,40 @@
+# Local demonstration only. See README.md in this folder.
+name: gap-n8n-demo
+
+services:
+  n8n:
+    build:
+      context: ../../..
+      dockerfile: workflows/n8n/local/Dockerfile
+    image: gap-n8n-demo:local
+    ports:
+      # Reachable only from this computer.
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # n8n 2 blocks Execute Command by default. This list replaces that default,
+      # so Local File Trigger stays blocked and Execute Command is allowed.
+      NODES_EXCLUDE: '["n8n-nodes-base.localFileTrigger"]'
+      GENERIC_TIMEZONE: America/Fortaleza
+      TZ: America/Fortaleza
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - pipeline_logs:/workspace/logs
+      # The source files are mounted read-only and never copied into the image.
+      - type: bind
+        source: ${OLIST_RAW_DIR:?Set OLIST_RAW_DIR to the folder with the Olist CSV files}
+        target: /workspace/data/raw/landing/olist
+        read_only: true
+        bind:
+          create_host_path: false
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  n8n_data:
+  pipeline_logs:

@@ -1,0 +1,140 @@
+{
+  "n8n_version": "2.50.21",
+  "note": "Recorded on a local computer. The test copy of the workflow ran every minute; the versioned workflow runs every 24 hours. No source rows are included.",
+  "executions": [
+    {
+      "scenario": "All source files present",
+      "started_by": "trigger",
+      "status": "success",
+      "started_at": "2026-12-29T22:03:06.535Z",
+      "stopped_at": "2026-12-29T22:03:34.310Z",
+      "last_step": "Register Execution Log",
+      "steps": [
+        {
+          "step": "Schedule Trigger",
+          "status": "success",
+          "duration_ms": 1
+        },
+        {
+          "step": "Check Input Files",
+          "status": "success",
+          "duration_ms": 9
+        },
+        {
+          "step": "Build Analytical Table",
+          "status": "success",
+          "duration_ms": 20953
+        },
+        {
+          "step": "Run Data Quality Checks",
+          "status": "success",
+          "duration_ms": 493
+        },
+        {
+          "step": "Quality Approved?",
+          "status": "success",
+          "duration_ms": 5
+        },
+        {
+          "step": "Run LGPD Classification",
+          "status": "success",
+          "duration_ms": 1925
+        },
+        {
+          "step": "Run Privacy Risk Scoring",
+          "status": "success",
+          "duration_ms": 1857
+        },
+        {
+          "step": "Generate Governance Docs",
+          "status": "success",
+          "duration_ms": 2472
+        },
+        {
+          "step": "Register Execution Log",
+          "status": "success",
+          "duration_ms": 55
+        }
+      ],
+      "quality": {
+        "total_checks": 25,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "privacy_risk": {
+        "score": 86,
+        "risk_level": "high",
+        "publication_recommendation": "blocked"
+      }
+    },
+    {
+      "scenario": "olist_orders_dataset.csv missing",
+      "started_by": "trigger",
+      "status": "error",
+      "started_at": "2026-12-29T22:03:30.926Z",
+      "stopped_at": "2026-12-29T22:03:30.941Z",
+      "last_step": "Check Input Files",
+      "steps": [
+        {
+          "step": "Schedule Trigger",
+          "status": "success",
+          "duration_ms": 0
+        },
+        {
+          "step": "Check Input Files",
+          "status": "error",
+          "duration_ms": 8
+        }
+      ],
+      "error": "Missing input file: olist_orders_dataset.csv"
+    },
+    {
+      "scenario": "Reviews file cut to 1,000 rows",
+      "started_by": "trigger",
+      "status": "error",
+      "started_at": "2026-12-29T22:04:06.379Z",
+      "stopped_at": "2026-12-29T22:04:18.261Z",
+      "last_step": "Stop on Quality Failure",
+      "steps": [
+        {
+          "step": "Schedule Trigger",
+          "status": "success",
+          "duration_ms": 0
+        },
+        {
+          "step": "Check Input Files",
+          "status": "success",
+          "duration_ms": 11
+        },
+        {
+          "step": "Build Analytical Table",
+          "status": "success",
+          "duration_ms": 11345
+        },
+        {
+          "step": "Run Data Quality Checks",
+          "status": "success",
+          "duration_ms": 516
+        },
+        {
+          "step": "Quality Approved?",
+          "status": "success",
+          "duration_ms": 4
+        },
+        {
+          "step": "Stop on Quality Failure",
+          "status": "error",
+          "duration_ms": 1
+        }
+      ],
+      "quality": {
+        "total_checks": 25,
+        "failed_checks": 1,
+        "failed": [
+          "review_score_missing_pct"
+        ]
+      },
+      "error": "Data quality checks failed"
+    }
+  ]
+}

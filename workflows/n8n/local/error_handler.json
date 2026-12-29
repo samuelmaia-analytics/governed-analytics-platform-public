@@ -1,0 +1,49 @@
+{
+  "id": "gapLocalErrors1",
+  "name": "GAP Local Error Handler",
+  "active": false,
+  "nodes": [
+    {
+      "id": "error",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "notes": "Starts when a published execution of the pipeline fails."
+    },
+    {
+      "id": "error-log",
+      "name": "Register Error Log",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/register_pipeline_log.py --config config/pipeline_config.yml --status failed --message \"n8n local workflow failed\" --source n8n_error_handler"
+      },
+      "notes": "Uses a fixed message: error text never reaches the command line."
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Register Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
