@@ -1,6 +1,8 @@
 version: 2
 updates:
-  - package-ecosystem: "pip"
+  # uv updates uv.lock, the source of requirements.txt. If the pull request does
+  # not update that file too, export it again with the command in its header.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -10,6 +12,20 @@ updates:
     labels:
       - "dependencies"
       - "python"
+    groups:
+      small-updates:
+        update-types:
+          - "minor"
+          - "patch"
+        # These affect the public dashboard, the API or the approved demo file, so
+        # each one gets its own pull request, as major versions do.
+        exclude-patterns:
+          - "streamlit"
+          - "altair"
+          - "fastapi"
+          - "uvicorn"
+          - "duckdb"
+          - "pyarrow"
 
   - package-ecosystem: "github-actions"
     directory: "/"
