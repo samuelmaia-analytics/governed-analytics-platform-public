@@ -1,0 +1,298 @@
+{
+  "id": "gapLocalPipeline",
+  "name": "GAP Local Pipeline",
+  "active": false,
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "notes": "Runs every 24 hours while the container is on and the workflow is published."
+    },
+    {
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {},
+      "notes": "Starts one execution from the editor."
+    },
+    {
+      "id": "check-input",
+      "name": "Check Input Files",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "command": "cd /workspace/data/raw/landing/olist && for f in olist_customers_dataset.csv olist_order_items_dataset.csv olist_order_payments_dataset.csv olist_order_reviews_dataset.csv olist_orders_dataset.csv olist_products_dataset.csv olist_sellers_dataset.csv product_category_name_translation.csv; do [ -s \"$f\" ] || { echo \"Missing input file: $f\" >&2; exit 1; }; done; echo \"All input files found\""
+      },
+      "notes": "Fails when a source file is missing, so the error workflow records it."
+    },
+    {
+      "id": "build",
+      "name": "Build Analytical Table",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "command": "cd /workspace && GAP_PSEUDONYMIZATION_KEY=\"$(python -c 'import secrets; print(secrets.token_hex(32))')\" python src/run_platform_pipeline.py --steps build > logs/build.log 2>&1 || { tail -n 5 logs/build.log >&2; exit 1; }; tail -n 1 logs/build.log"
+      },
+      "notes": "Creates a throwaway pseudonymization key for this execution and never stores it."
+    },
+    {
+      "id": "quality",
+      "name": "Run Data Quality Checks",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        720,
+        100
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/run_data_quality.py --config config/pipeline_config.yml"
+      },
+      "notes": "The script exits with 0 even when a check fails, so the next node reads its status."
+    },
+    {
+      "id": "quality-gate",
+      "name": "Quality Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "quality-status",
+              "leftValue": "={{ JSON.parse($json.stdout).status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Blocks the remaining steps when a quality check fails."
+    },
+    {
+      "id": "classify",
+      "name": "Run LGPD Classification",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/run_lgpd_classification.py --config config/pipeline_config.yml --input-path data/curated/analytics/fact_orders_enriched.csv"
+      },
+      "notes": ""
+    },
+    {
+      "id": "risk",
+      "name": "Run Privacy Risk Scoring",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/run_privacy_risk_score.py --config config/pipeline_config.yml --input-path data/curated/analytics/fact_orders_enriched.csv"
+      },
+      "notes": ""
+    },
+    {
+      "id": "docs",
+      "name": "Generate Governance Docs",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/generate_governance_docs.py --config config/pipeline_config.yml --input-path data/curated/analytics/fact_orders_enriched.csv --docs-dir logs/governance_docs"
+      },
+      "notes": ""
+    },
+    {
+      "id": "log",
+      "name": "Register Execution Log",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "command": "cd /workspace && python scripts/register_pipeline_log.py --config config/pipeline_config.yml --status success --message \"n8n local workflow completed\" --source n8n"
+      },
+      "notes": ""
+    },
+    {
+      "id": "stop",
+      "name": "Stop on Quality Failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        220
+      ],
+      "parameters": {
+        "errorMessage": "Data quality checks failed"
+      },
+      "notes": "Ends the execution as failed, which starts the error workflow."
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Input Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Input Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Input Files": {
+      "main": [
+        [
+          {
+            "node": "Build Analytical Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Analytical Table": {
+      "main": [
+        [
+          {
+            "node": "Run Data Quality Checks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Data Quality Checks": {
+      "main": [
+        [
+          {
+            "node": "Quality Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Approved?": {
+      "main": [
+        [
+          {
+            "node": "Run LGPD Classification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop on Quality Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run LGPD Classification": {
+      "main": [
+        [
+          {
+            "node": "Run Privacy Risk Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Privacy Risk Scoring": {
+      "main": [
+        [
+          {
+            "node": "Generate Governance Docs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Governance Docs": {
+      "main": [
+        [
+          {
+            "node": "Register Execution Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "gapLocalErrors1"
+  }
+}

@@ -372,3 +372,56 @@ def test_page_source_has_no_operational_execution_or_writes() -> None:
     assert "st.button(" not in source
     assert "subprocess" not in source
     assert "requests." not in source
+
+
+_LOCAL_DEMO_DIR = n8n_page.WORKFLOWS_DIR / "local"
+
+
+def _local_workflow(name: str) -> dict[str, Any]:
+    return json.loads((_LOCAL_DEMO_DIR / name).read_text(encoding="utf-8"))
+
+
+def test_local_demo_uses_only_local_nodes_without_credentials() -> None:
+    allowed = {
+        "errorTrigger",
+        "executeCommand",
+        "if",
+        "manualTrigger",
+        "scheduleTrigger",
+        "stopAndError",
+    }
+    for name in ("pipeline.json", "error_handler.json"):
+        workflow = _local_workflow(name)
+        assert workflow["active"] is False
+        for node in workflow["nodes"]:
+            assert node["type"].removeprefix("n8n-nodes-base.") in allowed
+            assert "credentials" not in node
+
+
+def test_local_demo_failures_reach_the_error_workflow() -> None:
+    pipeline = _local_workflow("pipeline.json")
+    assert pipeline["settings"]["errorWorkflow"] == (
+        _local_workflow("error_handler.json")["id"]
+    )
+    approved, rejected = pipeline["connections"]["Quality Approved?"]["main"]
+    assert [link["node"] for link in approved] == ["Run LGPD Classification"]
+    assert [link["node"] for link in rejected] == ["Stop on Quality Failure"]
+
+
+def test_local_demo_commands_call_existing_scripts() -> None:
+    root = n8n_page.WORKFLOWS_DIR.parents[1]
+    scripts = {
+        word
+        for name in ("pipeline.json", "error_handler.json")
+        for node in _local_workflow(name)["nodes"]
+        for word in node["parameters"].get("command", "").split()
+        if word.endswith(".py")
+    }
+    assert len(scripts) == 6
+    assert all((root / script).is_file() for script in scripts)
+
+
+def test_local_demo_is_reachable_only_from_this_computer() -> None:
+    compose = (_LOCAL_DEMO_DIR / "compose.yml").read_text(encoding="utf-8")
+    assert '"127.0.0.1:${N8N_PORT:-5678}:5678"' in compose
+    assert "read_only: true" in compose

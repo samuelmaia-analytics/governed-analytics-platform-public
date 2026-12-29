@@ -10,6 +10,7 @@ The workflows are orchestration assets only. Data processing, quality validation
 | --- | --- |
 | `governed_analytics_pipeline.json` | Main n8n workflow for running the governed analytics pipeline wrappers. |
 | `governed_analytics_error_handler.json` | Reusable error-handling workflow that records failed executions through the pipeline log script. |
+| [`local/`](local/README.md) | Working local demonstration with Docker, the Olist files and recorded executions. |
 
 ## Expected runtime
 
