@@ -7,12 +7,49 @@ import json
 import subprocess
 import tempfile
 import zipfile
+from datetime import date
 from pathlib import Path
+from typing import TypedDict
 
 IMAGE = "ghcr.io/gitleaks/gitleaks:v8.30.1"
 
 
-def classify(stage: str, code: int, report: object) -> str:
+class AcceptedVulnerability(TypedDict):
+    package: str
+    version: str
+    id: str
+    review_by: date
+    reason: str
+
+
+# Temporary, reviewed exceptions. Each one covers a single package version and
+# advisory, and stops applying after review_by or once a fixed version exists.
+ACCEPTED_VULNERABILITIES: tuple[AcceptedVulnerability, ...] = (
+    {
+        "package": "pillow",
+        "version": "13.0.0",
+        "id": "CVE-2026-137940",
+        "review_by": date(2027, 1, 27),
+        "reason": "No fixed release on 2026-12-28; the project does not call PIL.ImageMath.",
+    },
+)
+
+
+def is_accepted(dependency: dict, vulnerability: object, today: date) -> bool:
+    # A missing fix_versions field is unknown, not "no fix available".
+    if not isinstance(vulnerability, dict) or vulnerability.get("fix_versions") != []:
+        return False
+    identifiers = {vulnerability.get("id"), *(vulnerability.get("aliases") or [])}
+    return any(
+        dependency.get("name") == entry["package"]
+        and dependency.get("version") == entry["version"]
+        and entry["id"] in identifiers
+        and today <= entry["review_by"]
+        for entry in ACCEPTED_VULNERABILITIES
+    )
+
+
+def classify(stage: str, code: int, report: object, today: date | None = None) -> str:
     if stage == "dependencies":
         if not isinstance(report, dict) or not isinstance(
             report.get("dependencies"), list
@@ -21,10 +58,14 @@ def classify(stage: str, code: int, report: object) -> str:
         deps = report["dependencies"]
         if any(not isinstance(d, dict) for d in deps):
             return "operational_error"
-        if code in (0, 1) and any(d.get("vulns") for d in deps):
+        findings = [(d, v) for d in deps for v in d.get("vulns") or []]
+        current = today or date.today()
+        if code in (0, 1) and any(not is_accepted(d, v, current) for d, v in findings):
             return "vulnerabilities"
         if any(d.get("skip_reason") for d in deps):
             return "incomplete_audit"
+        if code == 1 and findings:
+            return "pass_with_exceptions"
         return "pass" if code == 0 else "operational_error"
     if not isinstance(report, list):
         return "operational_error"
@@ -129,7 +170,7 @@ def check(stage: str) -> int:
     except Exception:
         category = "operational_error"
     print(f"stage={stage} category={category} exit_code={code}")
-    return 0 if category == "pass" else 1
+    return 0 if category in {"pass", "pass_with_exceptions"} else 1
 
 
 if __name__ == "__main__":
