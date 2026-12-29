@@ -11,6 +11,7 @@ if __package__ is None or __package__ == "":
     sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from src.config import DATA_DIR
+from src.publish_components.dates import remove_time_of_day
 from src.publish_dashboard import GATE_REQUIRED_MESSAGE, pseudonymize
 from src.utils import ensure_directory
 
@@ -256,7 +257,7 @@ def build_fact_sales(
     dim_payment: pd.DataFrame,
     dim_order_status: pd.DataFrame,
 ) -> pd.DataFrame:
-    fact = df.copy()
+    fact = remove_time_of_day(df)
     fact["order_key"] = fact["order_id"].map(
         lambda value: pseudonymize(value, "order_id")
     )

@@ -63,6 +63,7 @@ models:
         description: "Token deterministico SHA-256 do identificador bruto."
         tests: [not_null]
       - name: order_purchase_timestamp
+        description: "Dia da compra; o horário não é publicado."
         tests: [not_null]
       - name: price
         tests: [not_null]

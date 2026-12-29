@@ -12,11 +12,11 @@ select
     order_item_id,
     gap_pseudonymize(customer_unique_id, 'customer_unique_id') as customer_unique_id,
 
-    -- Status e datas de ciclo de vida
+    -- Status e datas de ciclo de vida (só o dia, sem o horário)
     coalesce(order_status, 'unknown') as order_status,
-    order_purchase_timestamp,
-    order_delivered_customer_date,
-    order_estimated_delivery_date,
+    cast(cast(order_purchase_timestamp as date) as timestamp) as order_purchase_timestamp,
+    cast(cast(order_delivered_customer_date as date) as timestamp) as order_delivered_customer_date,
+    cast(cast(order_estimated_delivery_date as date) as timestamp) as order_estimated_delivery_date,
     order_date,
     order_year,
     order_month,
@@ -60,4 +60,4 @@ select
     coalesce(seller_state, 'NA') as seller_state
 
 from fact
-where order_purchase_timestamp is not null
+where fact.order_purchase_timestamp is not null

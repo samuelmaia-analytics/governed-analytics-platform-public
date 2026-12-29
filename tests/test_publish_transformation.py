@@ -21,6 +21,8 @@ def _source_frame() -> pd.DataFrame:
             "order_id": ["order-1"],
             "customer_unique_id": ["customer-1"],
             "seller_id": ["seller-1"],
+            "order_approved_at": [1],
+            "order_delivered_carrier_date": [1],
             "customer_id": ["raw-customer"],
             "customer_city": ["city"],
             "order_status": [None],

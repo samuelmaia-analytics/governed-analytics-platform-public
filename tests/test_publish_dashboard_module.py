@@ -17,6 +17,8 @@ def build_source_df() -> pd.DataFrame:
             "customer_unique_id": ["uniq-1"],
             "product_id": ["product-1"],
             "seller_id": ["seller-1"],
+            "order_approved_at": [pd.Timestamp("2018-01-01")],
+            "order_delivered_carrier_date": [pd.Timestamp("2018-01-02")],
             "order_status": [None],
             "order_purchase_timestamp": [pd.Timestamp("2018-01-01")],
             "order_delivered_customer_date": [pd.Timestamp("2018-01-05")],

@@ -29,7 +29,7 @@ O processamento roda localmente. Os workflows de [`.github/workflows/`](.github/
 
 - **Dados:** o repositório traz uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
 - **Publication Gate:** a publicação e a exportação para o Power BI só rodam por `scripts/run_governance_pipeline.py`, depois de uma decisão aprovada no PostgreSQL. Os outros comandos recusam essas etapas, mas um código Python que importe as funções internas ainda pode contorná-las.
-- **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário exato e os valores do pedido permanecem na camada publicada e podem permitir a reidentificação por cruzamento.
+- **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário do pedido não é publicado, só o dia, mas a data e os valores juntos ainda podem permitir a reidentificação por cruzamento.
 - **Azure e AWS:** são arquiteturas de referência, sem implantação. As páginas separam o fluxo local (**AS-IS**) da proposta em nuvem (**TO-BE**) e têm descrição em texto. Os diagramas ficam fora deste repositório e só aparecem depois da conferência do SHA-256 e da política de revogação.
 
 ## Execução e documentação
@@ -66,7 +66,7 @@ Limits of this edition:
 
 - **Data:** the repository ships a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
 - **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
-- **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Exact order times and values stay in the published layer and may allow reidentification by matching.
+- **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Only the order date is published, not the time, but dates and values together may still allow reidentification by matching.
 - **Azure and AWS:** reference architectures, not deployments. Each page separates the local workflow (**AS-IS**) from the cloud proposal (**TO-BE**) and has a text description. The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
 
 To run it, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. The app needs no key. Publishing, the Power BI export and the published dbt mart need `GAP_PSEUDONYMIZATION_KEY` in `.env`, created with the command shown above. Run the tests with `python -m pytest tests`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.
