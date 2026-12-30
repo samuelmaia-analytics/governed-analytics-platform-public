@@ -9,7 +9,7 @@ import pytest
 
 import scripts.run_governance_pipeline as runner
 import src.run_platform_pipeline as pipeline
-from app.pages.publication_governance import load_publication_governance_snapshot
+from app.views.publication_governance import load_publication_governance_snapshot
 from src.monitoring_components.models import MonitoringCheckResult
 from src.observability_components.models import ObservabilityCheck
 from src.publish_components.models import PrivacyCheck, PrivacyPreflightResult

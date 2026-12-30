@@ -10,7 +10,7 @@ from streamlit.navigation.page import StreamlitPage
 from app.components.cards import render_metric_cards
 from app.components.ui import PUBLIC_REPOSITORY, render_footer
 from app.i18n import LOCALE_EN_US, Locale
-from app.pages.publication_governance import (
+from app.views.publication_governance import (
     PublicationGovernanceSnapshot,
     load_publication_governance_snapshot,
 )

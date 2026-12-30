@@ -6,7 +6,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from app import context
-from app.pages import genai_insights, publication_governance
+from app.views import genai_insights, publication_governance
 
 
 @pytest.mark.parametrize("flag", ["GAP_PUBLIC_VISITOR_MODE", "GAP_PUBLIC_DEMO_MODE"])
@@ -60,7 +60,7 @@ def test_public_governance_displays_actual_blocked_gate_despite_passed_checks(
 ):
     monkeypatch.setenv("GAP_PUBLIC_VISITOR_MODE", "true")
     app = AppTest.from_string(
-        "from app.pages.publication_governance import render_publication_governance\n"
+        "from app.views.publication_governance import render_publication_governance\n"
         "from src.publication_gate import evaluate_operational_publication_gate\n"
         "gate = evaluate_operational_publication_gate(total_checks=1, pass_checks=1,"
         " warn_checks=0, fail_checks=0, critical_failures=0, public_authorization_complete=False)\n"
@@ -79,7 +79,7 @@ def test_quality_with_no_nulls_keeps_evidence_without_empty_null_chart(monkeypat
     monkeypatch.setattr(st, "altair_chart", chart)
     app = AppTest.from_string(
         "import pandas as pd\n"
-        "from app.pages.data_quality import render_data_quality\n"
+        "from app.views.data_quality import render_data_quality\n"
         "render_data_quality({'failed_checks_count': 0, 'total_rows': 2, 'total_columns': 1,"
         " 'null_pct_by_column': {'item': 0.0}}, pd.DataFrame({'status': ['PASS']}), 'pt-BR')"
     ).run()

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -41,20 +42,64 @@ class SnowflakeConfig:
         )
 
 
-_WRITE_PREFIXES = (
-    "INSERT",
-    "UPDATE",
-    "DELETE",
-    "DROP",
-    "CREATE",
-    "ALTER",
-    "TRUNCATE",
-    "MERGE",
+_READ_COMMANDS = frozenset({"SELECT", "WITH", "SHOW", "DESCRIBE", "DESC", "EXPLAIN"})
+_WRITE_KEYWORDS = frozenset(
+    {
+        "INSERT", "UPDATE", "DELETE", "MERGE", "TRUNCATE", "COPY",
+        "CREATE", "ALTER", "DROP", "UNDROP", "GRANT", "REVOKE",
+        "CALL", "EXECUTE", "PROCEDURE",
+    }
+)
+# INSERT(...) and TRUNCATE(...) are also read-only scalar functions in Snowflake.
+_SCALAR_FUNCTIONS = frozenset({"INSERT", "TRUNCATE"})
+_SQL_TOKENS = re.compile(
+    r"""
+    (?P<skip>\s+|--[^\n]*|//[^\n]*|/\*(?:(?!/\*|\*/).)*\*/)
+    |(?P<quoted>'(?:[^'\\]|\\.|\'\')*'|"(?:[^"]|"")*"|\$\$.*?\$\$)
+    |(?P<word>[A-Za-z_][\w$]*)
+    |(?P<open>'|"|\$\$|/\*)
+    |(?P<other>->>|.)
+    """,
+    re.DOTALL | re.VERBOSE,
 )
 
 
+def read_only_violation(sql: str) -> str | None:
+    """Return why a statement is not a single read, or None when it is accepted.
+
+    Unknown commands are rejected. This reads text only: it cannot tell what a user
+    function does, so the Snowflake role must also be limited to reading.
+    """
+    tokens: list[tuple[str, str]] = []
+    for match in _SQL_TOKENS.finditer(sql):
+        kind = match.lastgroup or "other"
+        if kind == "open":
+            return "unterminated"
+        if kind != "skip":
+            tokens.append((kind, match.group().upper()))
+    while tokens and tokens[-1][1] == ";":
+        tokens.pop()
+    if not tokens:
+        return "empty"
+    # "->>" also chains statements in Snowflake.
+    if any(kind == "other" and text in {";", "->>"} for kind, text in tokens):
+        return "multiple_statements"
+    first = next((token for token in tokens if token[1] != "("), tokens[0])
+    if first[0] != "word" or first[1] not in _READ_COMMANDS:
+        return "not_a_read_command"
+    for index, (kind, text) in enumerate(tokens):
+        if text.strip('"').startswith("SYSTEM$"):
+            return "system_function"
+        if kind != "word" or text not in _WRITE_KEYWORDS:
+            continue
+        is_call = index + 1 < len(tokens) and tokens[index + 1][1] == "("
+        if not (is_call and text in _SCALAR_FUNCTIONS):
+            return "write_keyword"
+    return None
+
+
 def _is_write_query(sql: str) -> bool:
-    return sql.strip().upper().split()[0] in _WRITE_PREFIXES
+    return read_only_violation(sql) is not None
 
 
 class SnowflakeConnector:

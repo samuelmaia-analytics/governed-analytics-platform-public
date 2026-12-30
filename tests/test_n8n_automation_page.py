@@ -8,12 +8,14 @@ from datetime import datetime
 from pathlib import Path
 from types import TracebackType
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import app.components.n8n_diagram as n8n_diagram
 import app.components.n8n_executions as n8n_executions
-import app.pages.n8n_automation as n8n_page
+import app.views.n8n_automation as n8n_page
 from app.i18n import LOCALE_EN_US, LOCALE_PT_BR, Locale
 
 
@@ -445,6 +447,27 @@ def test_recorded_executions_match_the_evidence() -> None:
         assert shown.duration_ms == round((stop - start).total_seconds() * 1000)
         assert shown.succeeded == (recorded["status"] == "success")
         assert shown.last_step == recorded["last_step"]
+        assert [(s.step, s.duration_ms, s.succeeded) for s in shown.steps] == [
+            (s["step"], s["duration_ms"], s["status"] == "success")
+            for s in recorded["steps"]
+        ]
+        if risk := recorded.get("privacy_risk"):
+            assert risk["risk_level"] == "high"
+            assert risk["publication_recommendation"] == "blocked"
+            assert f"{risk['score']} (alto)" in shown.reading_pt
+            assert f"{risk['score']} (high)" in shown.reading_en
+        held = recorded.get("quarantine")
+        assert shown.quarantined_rows == (held["rows"] if held else None)
+        if held:
+            assert held["rows"] == sum(held["by_rule"].values())
+        if held and held["rows"]:
+            assert f"{held['rows']} linhas na Quarantine" in shown.outcome_pt
+            assert f"{held['rows']} rows in Quarantine" in shown.outcome_en
+            assert f"{recorded['table_rows']:,}" in shown.reading_en
+            assert f"{recorded['table_rows']:,}".replace(",", ".") in shown.reading_pt
+        if "1,000 rows" in recorded["scenario"]:
+            assert "1.000 linhas" in shown.reading_pt
+            assert "1,000 rows" in shown.reading_en
         if quality := recorded.get("quality"):
             total, failed = quality["total_checks"], quality["failed_checks"]
             count = failed or total
@@ -453,36 +476,90 @@ def test_recorded_executions_match_the_evidence() -> None:
 
 
 @pytest.mark.parametrize(
-    ("locale", "heading", "notice", "scenario", "details"),
+    ("locale", "headings", "notice", "details"),
     [
         (
             LOCALE_PT_BR,
-            "Execuções registradas",
+            ["Execuções registradas", "Decisões do fluxo"],
             "não um status ao vivo",
-            "Dados completos",
             "27,8 s · 29/12/2026 19:03 (Brasília)",
         ),
         (
             LOCALE_EN_US,
-            "Recorded executions",
+            ["Recorded executions", "Design decisions"],
             "not a live status",
-            "Complete data",
             "27.8 s · 2026-12-29 19:03 (Brasília)",
         ),
     ],
 )
-def test_public_page_shows_recorded_executions(
-    locale: Locale, heading: str, notice: str, scenario: str, details: str
+def test_public_mode_starts_with_results_and_has_no_false_read_errors(
+    monkeypatch: pytest.MonkeyPatch,
+    locale: Locale,
+    headings: list[str],
+    notice: str,
+    details: str,
 ) -> None:
     def page(locale: str) -> None:
-        from app.pages.public_integrations import render_public_automation
+        from app.views.public_integrations import render_public_automation
 
         render_public_automation(locale)
 
+    monkeypatch.setenv("GAP_PUBLIC_DEMO_MODE", "true")
     app = AppTest.from_function(page, args=(locale,)).run()
 
     assert not app.exception
-    assert heading in [item.value for item in app.subheader]
-    assert any(notice in item.value for item in app.markdown)
-    assert f"**{scenario}**" in [item.value for item in app.markdown]
-    assert details in [item.value for item in app.caption]
+    assert [item.value for item in app.header] == headings
+    assert any(notice in item.value for item in app.caption)
+    is_en = locale == LOCALE_EN_US
+    for index, execution in enumerate(n8n_executions.RECORDED_EXECUTIONS):
+        app.session_state["n8n_execution"] = index
+        app.run()
+        assert not app.exception
+        text = "\n".join(item.value for item in app.markdown)
+        assert (execution.outcome_en if is_en else execution.outcome_pt) in text
+        assert (execution.reading_en if is_en else execution.reading_pt) in text
+        assert (details in text) is (index == 0)
+        # Every technical name in the drawing has a plain-language explanation.
+        for step in n8n_diagram.STEPS.values():
+            assert f"**{step.label(locale)}:** {step.plain_en if is_en else step.plain_pt}" in text
+    assert len(app.metric) == 0
+    assert len(app.selectbox) == 0
+
+
+@pytest.mark.parametrize("locale", [LOCALE_PT_BR, LOCALE_EN_US])
+@pytest.mark.parametrize("animated", [True, False])
+@pytest.mark.parametrize("dark", [True, False])
+@pytest.mark.parametrize("narrow", [True, False])
+def test_diagram_follows_only_recorded_steps(
+    locale: Locale, animated: bool, dark: bool, narrow: bool
+) -> None:
+    for execution in n8n_executions.RECORDED_EXECUTIONS:
+        path = [run.step for run in execution.steps]
+        if not execution.succeeded:
+            path.append(n8n_diagram.ERROR_LOG)
+        svg = n8n_diagram.workflow_svg(
+            execution.steps,
+            locale,
+            animated=animated,
+            dark=dark,
+            narrow=narrow,
+            quarantined=execution.quarantined_rows,
+        )
+        ElementTree.fromstring(svg)
+        held = execution.quarantined_rows
+        noun = "rows" if locale == LOCALE_EN_US else "linhas"
+        assert (f">{held} {noun}<" in svg) is (held is not None)
+        assert set(zip(path, path[1:], strict=False)) <= set(n8n_diagram.EDGES)
+        assert svg.count('class="done"') == len(path) - 1 + bool(held)
+        skipped = "not executed" if locale == LOCALE_EN_US else "não executada"
+        assert svg.count(skipped) == (
+            len(n8n_diagram.STEPS) - len(path) - (held is not None)
+        )
+        assert ("@keyframes" in svg) is animated
+        assert ("prefers-reduced-motion" in svg) is animated
+
+
+def test_drawio_file_matches_the_model() -> None:
+    assert n8n_diagram.DRAWIO_PATH.read_text(
+        encoding="utf-8"
+    ) == n8n_diagram.workflow_drawio(LOCALE_PT_BR)

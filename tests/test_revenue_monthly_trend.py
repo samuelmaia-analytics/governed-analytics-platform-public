@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from app.components.analytics import valid_item_grain
-from app.pages.revenue_analytics import _build_monthly_revenue
+from app.views.revenue_analytics import _build_monthly_revenue
 from src.data_loader import DEFAULT_PUBLIC_DEMO_DATASET, load_dataset
 
 

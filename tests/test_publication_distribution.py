@@ -8,7 +8,7 @@ from functools import partial
 import pandas as pd
 import pytest
 
-from app.pages import lgpd_privacy_risk as page
+from app.views import lgpd_privacy_risk as page
 from src.artifact_access import artifact_authorized, dataset_download
 from src.repository_publication import publication_problems, snapshot_problems
 from src.schema_contract_components.discovery import load_dataset

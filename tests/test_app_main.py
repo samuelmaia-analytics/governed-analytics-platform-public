@@ -371,3 +371,10 @@ def test_ensure_semantic_slices_handles_missing_data(monkeypatch) -> None:
     assert spinner_calls, "spinner should be used while attempting materialization"
     assert any(kind == "warning" for kind, _ in sidebar_calls)
     assert any(kind == "caption" for kind, _ in sidebar_calls)
+
+
+def test_entrypoint_has_no_sibling_pages_folder() -> None:
+    # Streamlit reserves this name. With it, the first visit after a restart shows
+    # "Page not found" when someone opens the direct link of a page.
+    folder = Path(__file__).resolve().parents[1] / "app" / "pages"
+    assert not list(folder.glob("*.py"))

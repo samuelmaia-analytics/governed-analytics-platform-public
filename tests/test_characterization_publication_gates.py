@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import app.pages.governance_control_center as control_center
+import app.views.governance_control_center as control_center
 from scripts.run_publication_gate import evaluate_publication_gate
 from src.api import _load_publication_decision
 from src.publication_gate import evaluate_publication_readiness

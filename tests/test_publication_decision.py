@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from app.pages.governance_control_center import build_publication_decision_rationale
+from app.views.governance_control_center import build_publication_decision_rationale
 
 
 def _risk_result(level: str, score: int) -> dict[str, object]:

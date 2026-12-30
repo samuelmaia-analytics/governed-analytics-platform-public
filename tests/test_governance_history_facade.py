@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import app.pages.governance_control_center as control_center
+import app.views.governance_control_center as control_center
 import src.governance_history as history
 import src.run_platform_pipeline as platform_pipeline
 

@@ -6,8 +6,8 @@ from pathlib import Path
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
-import app.pages.governance_control_center as gcc
-from app.pages.governance_control_center import save_governance_snapshot
+import app.views.governance_control_center as gcc
+from app.views.governance_control_center import save_governance_snapshot
 
 
 def test_save_governance_snapshot_appends_history(tmp_path: Path, monkeypatch) -> None:

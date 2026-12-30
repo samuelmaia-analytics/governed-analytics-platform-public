@@ -61,13 +61,13 @@ jobs:
           app/main.py
           app/context.py
           app/components/cards.py
-          app/pages/data_catalog.py
-          app/pages/data_quality.py
-          app/pages/eda.py
-          app/pages/executive_overview.py
-          app/pages/governance_control_center.py
-          app/pages/governance_report.py
-          app/pages/lgpd_privacy_risk.py
+          app/views/data_catalog.py
+          app/views/data_quality.py
+          app/views/eda.py
+          app/views/executive_overview.py
+          app/views/governance_control_center.py
+          app/views/governance_report.py
+          app/views/lgpd_privacy_risk.py
 
       - name: Smoke check pipeline entrypoint
         run: uv run python src/run_platform_pipeline.py --list-steps

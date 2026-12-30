@@ -5,13 +5,13 @@ from dataclasses import replace
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app.pages import governance_assistant as page
+from app.views import governance_assistant as page
 from src import governance_rag as rag
 
 
 def app_test():
     return AppTest.from_string(
-        "from app.pages.governance_assistant import render_governance_assistant\n"
+        "from app.views.governance_assistant import render_governance_assistant\n"
         "render_governance_assistant('pt-BR')"
     )
 
@@ -145,7 +145,7 @@ def test_unexpected_answer_error_does_not_expose_details(monkeypatch, corpus):
 def test_english_title(monkeypatch):
     monkeypatch.setattr(page, "load_corpus", lambda: rag.Corpus((), ()))
     app = AppTest.from_string(
-        "from app.pages.governance_assistant import render_governance_assistant\n"
+        "from app.views.governance_assistant import render_governance_assistant\n"
         "render_governance_assistant('en-US')"
     ).run()
     assert app.title[0].value == "Governance Assistant"

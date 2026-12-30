@@ -59,9 +59,10 @@ docker compose -f $c stop
 
 ## Evidence
 
-Three executions started by the schedule are recorded in
+Four executions started by the schedule are recorded in
 [`evidence/executions.json`](evidence/executions.json), with step durations and
-totals only.
+totals only. In the fourth, 50 defects were added on purpose to a copy of the
+items file, and the build set those rows aside in Quarantine.
 
 ![Successful execution](evidence/success.png)
 

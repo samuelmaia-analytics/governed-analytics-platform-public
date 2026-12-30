@@ -133,7 +133,7 @@ def test_unavailable_diagram_keeps_text_alternative(monkeypatch):
     monkeypatch.setenv("GAP_STREAMLIT_ARCHITECTURE_VIEW", "official_gap_streamlit")
     monkeypatch.delenv("GAP_RUNTIME_ASSET_TOKEN", raising=False)
     app = AppTest.from_string(
-        "from app.pages.public_architecture import render_public_architecture\n"
+        "from app.views.public_architecture import render_public_architecture\n"
         'render_public_architecture("azure")'
     ).run()
     assert not app.exception

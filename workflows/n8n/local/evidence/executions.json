@@ -1,6 +1,6 @@
 {
   "n8n_version": "2.50.21",
-  "note": "Recorded on a local computer. The test copy of the workflow ran every minute; the versioned workflow runs every 24 hours. No source rows are included.",
+  "note": "Recorded on a local computer. The test copy of the workflow ran every minute; the versioned workflow runs every 24 hours. No source rows are included. Quarantine totals of the first and third executions were confirmed on 2026-12-30 by repeating the build with the same code and files.",
   "executions": [
     {
       "scenario": "All source files present",
@@ -65,6 +65,10 @@
         "score": 86,
         "risk_level": "high",
         "publication_recommendation": "blocked"
+      },
+      "quarantine": {
+        "rows": 0,
+        "by_rule": {}
       }
     },
     {
@@ -134,7 +138,84 @@
           "review_score_missing_pct"
         ]
       },
-      "error": "Data quality checks failed"
+      "error": "Data quality checks failed",
+      "quarantine": {
+        "rows": 0,
+        "by_rule": {}
+      }
+    },
+    {
+      "scenario": "Order items file with 30 repeated rows and 20 negative prices added on purpose",
+      "started_by": "trigger",
+      "status": "success",
+      "started_at": "2026-12-30T14:48:24.785Z",
+      "stopped_at": "2026-12-30T14:48:52.863Z",
+      "last_step": "Register Execution Log",
+      "steps": [
+        {
+          "step": "Schedule Trigger",
+          "status": "success",
+          "duration_ms": 1
+        },
+        {
+          "step": "Check Input Files",
+          "status": "success",
+          "duration_ms": 11
+        },
+        {
+          "step": "Build Analytical Table",
+          "status": "success",
+          "duration_ms": 21321
+        },
+        {
+          "step": "Run Data Quality Checks",
+          "status": "success",
+          "duration_ms": 511
+        },
+        {
+          "step": "Quality Approved?",
+          "status": "success",
+          "duration_ms": 20
+        },
+        {
+          "step": "Run LGPD Classification",
+          "status": "success",
+          "duration_ms": 1911
+        },
+        {
+          "step": "Run Privacy Risk Scoring",
+          "status": "success",
+          "duration_ms": 1896
+        },
+        {
+          "step": "Generate Governance Docs",
+          "status": "success",
+          "duration_ms": 2341
+        },
+        {
+          "step": "Register Execution Log",
+          "status": "success",
+          "duration_ms": 55
+        }
+      ],
+      "quarantine": {
+        "rows": 50,
+        "by_rule": {
+          "duplicate": 30,
+          "negative_price": 20
+        }
+      },
+      "table_rows": 112630,
+      "quality": {
+        "total_checks": 25,
+        "failed_checks": 0,
+        "failed": []
+      },
+      "privacy_risk": {
+        "score": 86,
+        "risk_level": "high",
+        "publication_recommendation": "blocked"
+      }
     }
   ]
 }

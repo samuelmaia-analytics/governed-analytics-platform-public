@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-import app.pages.snowflake_explorer as page
+import app.views.snowflake_explorer as page
 
 
 class _Container:

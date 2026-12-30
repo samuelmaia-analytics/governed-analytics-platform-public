@@ -21,7 +21,7 @@ def _page_paths(entrypoint: Path) -> list[str]:
         for node in ast.walk(tree)
         if isinstance(node, ast.Constant)
         and isinstance(node.value, str)
-        and (node.value.startswith("pages/") or node.value.startswith("app.pages."))
+        and (node.value.startswith("pages/") or node.value.startswith("app.views."))
     ]
 
 
@@ -44,7 +44,7 @@ def test_canonical_streamlit_entrypoint_and_pages_remain_available() -> None:
         "snowflake_explorer",
     }
     assert expected_modules.issubset(
-        {p.stem for p in (ROOT / "app" / "pages").glob("*.py")}
+        {p.stem for p in (ROOT / "app" / "views").glob("*.py")}
     )
 
 

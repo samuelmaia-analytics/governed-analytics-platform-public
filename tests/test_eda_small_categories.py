@@ -8,7 +8,7 @@ from streamlit.testing.v1 import AppTest
 def test_small_category_analysis_renders(count):
     app = AppTest.from_string(
         "import pandas as pd\n"
-        "from app.pages.eda import _render_column_analysis\n"
+        "from app.views.eda import _render_column_analysis\n"
         f"frame = pd.DataFrame({{'category': [f'scenario-{{i}}' for i in range({count})]}})\n"
         "_render_column_analysis(frame, 'en-US')\n"
     ).run(timeout=20)
@@ -19,7 +19,7 @@ def test_small_category_analysis_renders(count):
 def test_empty_category_analysis_renders():
     app = AppTest.from_string(
         "import pandas as pd\n"
-        "from app.pages.eda import _render_column_analysis\n"
+        "from app.views.eda import _render_column_analysis\n"
         "_render_column_analysis(pd.DataFrame({'category': pd.Series(dtype='object')}), 'en-US')\n"
     ).run(timeout=20)
     assert not app.exception
@@ -29,7 +29,7 @@ def test_empty_category_analysis_renders():
 def test_category_selection_and_slider_remain_interactive():
     app = AppTest.from_string(
         "import pandas as pd\n"
-        "from app.pages.eda import _render_column_analysis\n"
+        "from app.views.eda import _render_column_analysis\n"
         "frame = pd.DataFrame({'many': [f'scenario-{i}' for i in range(8)], 'single': ['scenario-only'] * 8})\n"
         "_render_column_analysis(frame, 'en-US')\n"
     ).run(timeout=20)
