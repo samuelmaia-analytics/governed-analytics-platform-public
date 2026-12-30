@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app.pages import governance_assistant as page
-from app.pages import public_governance_assistant as visitor
+from app.views import governance_assistant as page
+from app.views import public_governance_assistant as visitor
 from src import governance_rag as rag
 from src import public_governance_rag as public
 
@@ -177,7 +177,7 @@ def test_visitor_ui_is_local_and_session_scoped(monkeypatch, public_root, caplog
 
     def app(locale):
         return AppTest.from_string(
-            "from app.pages.governance_assistant import render_governance_assistant\n"
+            "from app.views.governance_assistant import render_governance_assistant\n"
             f"render_governance_assistant({locale!r})"
         ).run()
 

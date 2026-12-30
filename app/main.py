@@ -15,38 +15,38 @@ if PROJECT_ROOT not in sys.path:
 from app.context import GovernanceAppContext, build_context, configure_public_profile  # noqa: E402
 from app.components.ui import inject_base_styles  # noqa: E402
 from app.i18n import build_locale_selector  # noqa: E402
-from app.pages.about import render_about  # noqa: E402
-from app.pages.cohort_retention import render_cohort_retention  # noqa: E402
-from app.pages.data_catalog import render_data_catalog  # noqa: E402
-from app.pages.data_quality import render_data_quality  # noqa: E402
-from app.pages.eda import render_eda  # noqa: E402
-from app.pages.executive_overview import (  # noqa: E402
+from app.views.about import render_about  # noqa: E402
+from app.views.cohort_retention import render_cohort_retention  # noqa: E402
+from app.views.data_catalog import render_data_catalog  # noqa: E402
+from app.views.data_quality import render_data_quality  # noqa: E402
+from app.views.eda import render_eda  # noqa: E402
+from app.views.executive_overview import (  # noqa: E402
     render_executive_hero,
     render_executive_overview,
     render_governed_flow,
 )
-from app.pages.genai_insights import render_genai_insights  # noqa: E402
-from app.pages.governance_assistant import render_governance_assistant  # noqa: E402
-from app.pages.governance_control_center import (  # noqa: E402
+from app.views.genai_insights import render_genai_insights  # noqa: E402
+from app.views.governance_assistant import render_governance_assistant  # noqa: E402
+from app.views.governance_control_center import (  # noqa: E402
     render_governance_control_center,
 )
-from app.pages.governance_report import render_governance_report  # noqa: E402
-from app.pages.lgpd_privacy_risk import render_lgpd_privacy_risk  # noqa: E402
-from app.pages.n8n_automation import render_n8n_automation  # noqa: E402
-from app.pages.public_integrations import (  # noqa: E402
+from app.views.governance_report import render_governance_report  # noqa: E402
+from app.views.lgpd_privacy_risk import render_lgpd_privacy_risk  # noqa: E402
+from app.views.n8n_automation import render_n8n_automation  # noqa: E402
+from app.views.public_integrations import (  # noqa: E402
     render_public_automation,
     render_public_snowflake,
 )
-from app.pages.publication_governance import (  # noqa: E402
+from app.views.publication_governance import (  # noqa: E402
     render_publication_governance,
 )
-from app.pages.revenue_analytics import render_revenue_analytics  # noqa: E402
-from app.pages.seller_performance import render_seller_performance  # noqa: E402
-from app.pages.snowflake_explorer import render_snowflake_explorer  # noqa: E402
+from app.views.revenue_analytics import render_revenue_analytics  # noqa: E402
+from app.views.seller_performance import render_seller_performance  # noqa: E402
+from app.views.snowflake_explorer import render_snowflake_explorer  # noqa: E402
 from src.duckdb_engine import get_duckdb_version  # noqa: E402
 from src.public_mode import is_public_visitor_mode  # noqa: E402
 
-from app.pages.public_architecture import render_public_architecture  # noqa: E402
+from app.views.public_architecture import render_public_architecture  # noqa: E402
 from src.streamlit_architecture_view import architecture_view_enabled  # noqa: E402
 
 st.set_page_config(

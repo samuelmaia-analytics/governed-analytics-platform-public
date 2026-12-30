@@ -5,7 +5,7 @@ import os
 import streamlit as st
 
 from app.i18n import LOCALE_EN_US, Locale
-from app.pages.public_governance_assistant import render_public_governance_assistant
+from app.views.public_governance_assistant import render_public_governance_assistant
 from src.governance_rag import (
     MAX_QUESTION_CHARS,
     LocalIndex,

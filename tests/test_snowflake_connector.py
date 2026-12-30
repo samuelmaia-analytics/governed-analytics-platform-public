@@ -5,7 +5,12 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 
-from src.snowflake_connector import SnowflakeConfig, SnowflakeConnector, _is_write_query
+from src.snowflake_connector import (
+    SnowflakeConfig,
+    SnowflakeConnector,
+    _is_write_query,
+    read_only_violation,
+)
 
 _SNOWFLAKE_ENVS = {
     "SNOWFLAKE_ACCOUNT": "test_account",
@@ -167,3 +172,49 @@ def test_context_manager_closes_connection() -> None:
         with connector:
             pass
     mock_conn.close.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("sql", "reason"),
+    [
+        ("", "empty"),
+        ("  ; ", "empty"),
+        ("-- only a comment", "empty"),
+        ("/* x */ DROP TABLE t", "not_a_read_command"),
+        ("-- x\nDROP TABLE t", "not_a_read_command"),
+        ("COPY INTO t FROM @stage", "not_a_read_command"),
+        ("GRANT ROLE a TO USER b", "not_a_read_command"),
+        ("CALL p()", "not_a_read_command"),
+        ("EXECUTE IMMEDIATE 'DROP TABLE t'", "not_a_read_command"),
+        ("USE ROLE accountadmin", "not_a_read_command"),
+        ("SELECT 1; DROP TABLE t", "multiple_statements"),
+        ("SHOW TABLES ->> SELECT 1", "multiple_statements"),
+        ("WITH p AS PROCEDURE () RETURNS INT CALL p()", "write_keyword"),
+        ("EXPLAIN DELETE FROM t", "write_keyword"),
+        ("SELECT SYSTEM$CANCEL_QUERY('x')", "system_function"),
+        ('SELECT "SYSTEM$CANCEL_QUERY"(1)', "system_function"),
+        ("SELECT 'a", "unterminated"),
+        ("SELECT /* a", "unterminated"),
+        ("SELECT /* a /* b */ 1", "unterminated"),
+    ],
+)
+def test_read_only_violation_explains_why_a_statement_is_blocked(sql: str, reason: str) -> None:
+    assert read_only_violation(sql) == reason
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT 1;",
+        "(SELECT 1) UNION (SELECT 2)",
+        "SELECT * FROM t WHERE action = 'DROP TABLE; DELETE'",
+        "SELECT 'it''s; ok', 'it\\'; DROP TABLE t'",
+        'SELECT "DELETE" FROM t -- ; DROP TABLE t',
+        "SELECT $$ ; DROP TABLE t $$",
+        "SELECT TRUNCATE(1.5), INSERT('abc', 1, 1, 'z')",
+        "SHOW TABLES IN SCHEMA a.b",
+        "DESCRIBE TABLE t",
+    ],
+)
+def test_read_only_violation_accepts_single_reads(sql: str) -> None:
+    assert read_only_violation(sql) is None

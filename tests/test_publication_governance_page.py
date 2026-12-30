@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
-import app.pages.publication_governance as page
+import app.views.publication_governance as page
 
 
 def _write_json(path: Path, record: dict[str, object]) -> None:

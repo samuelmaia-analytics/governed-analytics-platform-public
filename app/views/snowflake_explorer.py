@@ -198,11 +198,11 @@ def render_snowflake_explorer(locale: str) -> None:
         else "A consulta somente é enviada ao Snowflake quando 'Executar' é acionado."
     )
     st.info(
-        "A local validation blocks some write prefixes before the connection. This "
+        "A local validation accepts only one read statement before the connection. This "
         "local validation does not replace permissions, policies, or access controls "
         "configured in Snowflake."
         if is_en
-        else "Existe uma validação local que bloqueia alguns prefixos de escrita "
+        else "Existe uma validação local que aceita só um comando de leitura "
         "antes da conexão. Essa validação local não substitui permissões, políticas "
         "ou controles de acesso configurados no Snowflake."
     )
@@ -214,10 +214,9 @@ def render_snowflake_explorer(locale: str) -> None:
     if st.button("Run" if is_en else "Executar"):
         if _is_write_query(sql):
             st.error(
-                "The query was blocked by the local write-prefix validation."
+                "The query was blocked by the local read-only validation."
                 if is_en
-                else "A consulta foi bloqueada pela validação local de prefixos "
-                "de escrita."
+                else "A consulta foi bloqueada pela validação local de leitura."
             )
         else:
             try:

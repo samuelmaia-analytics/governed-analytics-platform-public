@@ -3,7 +3,7 @@ from datetime import date
 import pandas as pd
 import pyarrow as pa
 
-from app.pages.eda import _present_descriptive_statistics
+from app.views.eda import _present_descriptive_statistics
 from src.eda import descriptive_statistics
 
 

@@ -12,40 +12,34 @@ from app.i18n import LOCALE_EN_US, Locale
 def render_public_automation(locale: Locale) -> None:
     is_en = locale == LOCALE_EN_US
     st.title("Automation and orchestration" if is_en else "Automação e Orquestração")
-    st.caption(
-        "Architecture of the versioned n8n templates."
+    st.markdown(
+        "n8n runs the governed pipeline in a fixed order and stops when a file is missing "
+        "or the data fails the quality checks. Invalid rows go to Quarantine. "
+        "Four local executions, from December 29 and 30, "
+        "2026, show this with the public Olist data."
         if is_en
-        else "Arquitetura dos templates n8n versionados."
+        else "O n8n executa o pipeline governado em uma ordem fixa e o interrompe quando "
+        "falta um arquivo ou quando os dados reprovam nas checagens de qualidade. "
+        "As linhas inválidas vão para a Quarantine. Quatro execuções "
+        "locais, de 29 e 30/12/2026, mostram isso com os dados públicos do Olist."
     )
-    st.subheader("Declared execution flow" if is_en else "Fluxo de execução declarado")
-    schedule, validation, success, error = (
-        (
-            "Scheduled input check",
-            "Governance checks",
-            "Execution log and alert",
-            "Error log and alert",
-        )
+    render_recorded_executions(locale)
+    with st.expander(
+        "Reference template in the repository"
         if is_en
-        else (
-            "Verificação agendada da origem",
-            "Checks de governança",
-            "Log de execução e alerta",
-            "Log de erro e alerta",
-        )
-    )
-    st.graphviz_chart(
-        f'''
-        digraph {{
-            node [shape=box, style=rounded];
-            input [label="{schedule}"];
-            checks [label="{validation}"];
-            completed [label="{success}"];
-            failed [label="{error}"];
-            input -> checks -> completed;
-            checks -> failed [style=dashed];
-        }}
-        ''',
-        alt=f"{schedule} → {validation} → {success} / {error}",
+        else "Modelo de referência no repositório",
+        key="n8n_template",
+    ):
+        _render_reference_template(is_en)
+
+
+def _render_reference_template(is_en: bool) -> None:
+    st.write(
+        "The local workflow came from this template, which also plans success and "
+        "error alerts."
+        if is_en
+        else "O fluxo local partiu deste modelo, que também prevê alertas de sucesso "
+        "e de erro."
     )
     steps = (
         (
@@ -91,7 +85,6 @@ def render_public_automation(locale: Locale) -> None:
         "Template documentation" if is_en else "Documentação dos templates",
         f"{PUBLIC_REPOSITORY}/tree/main/workflows/n8n",
     )
-    render_recorded_executions(locale)
 
 
 def render_public_snowflake(locale: Locale) -> None:

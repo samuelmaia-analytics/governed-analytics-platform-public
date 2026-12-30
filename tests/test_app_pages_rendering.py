@@ -8,18 +8,18 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import app.components.cards as cards
-import app.pages.cohort_retention as cohort_page
-import app.pages.data_catalog as data_catalog_page
-import app.pages.data_quality as data_quality_page
-import app.pages.eda as eda_page
-import app.pages.executive_overview as executive_overview_page
-import app.pages.genai_insights as genai_page
-import app.pages.governance_control_center as control_center_page
-import app.pages.governance_report as governance_report_page
-import app.pages.lgpd_privacy_risk as lgpd_page
-import app.pages.revenue_analytics as revenue_page
-import app.pages.seller_performance as seller_page
-from app.pages.publication_governance import (
+import app.views.cohort_retention as cohort_page
+import app.views.data_catalog as data_catalog_page
+import app.views.data_quality as data_quality_page
+import app.views.eda as eda_page
+import app.views.executive_overview as executive_overview_page
+import app.views.genai_insights as genai_page
+import app.views.governance_control_center as control_center_page
+import app.views.governance_report as governance_report_page
+import app.views.lgpd_privacy_risk as lgpd_page
+import app.views.revenue_analytics as revenue_page
+import app.views.seller_performance as seller_page
+from app.views.publication_governance import (
     CheckSummary,
     PublicationGovernanceSnapshot,
 )
@@ -1458,7 +1458,7 @@ def test_overview_without_published_source_does_not_load_persisted_evidence(
     )
     app = AppTest.from_string(
         "import pandas as pd\n"
-        "from app.pages.executive_overview import render_executive_overview\n"
+        "from app.views.executive_overview import render_executive_overview\n"
         "render_executive_overview(\n"
         "    pd.DataFrame({'value': [1]}),\n"
         "    pd.DataFrame({'lgpd_classification': ['non_personal'], 'recommended_action': ['keep']}),\n"
@@ -1488,7 +1488,7 @@ def test_public_evidence_displays_only_authorized_content(monkeypatch) -> None:
     )
     app = AppTest.from_string(
         "from pathlib import Path\n"
-        "from app.pages.governance_report import render_governance_report\n"
+        "from app.views.governance_report import render_governance_report\n"
         "render_governance_report({\n"
         "    'data_dictionary': Path('/synthetic-local/approved.md'),\n"
         "    'restricted_report': Path('/synthetic-local/restricted.md'),\n"
