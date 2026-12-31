@@ -157,11 +157,9 @@ def execution_details(execution: RecordedExecution, locale: Locale) -> str:
 
 def render_recorded_executions(locale: Locale) -> None:
     is_en = locale == LOCALE_EN_US
-    # The limit keeps the drawing in proportion to the text on very wide screens.
     # Small screens get the vertical drawing, because the wide one would be unreadable.
     st.html(
-        "<style>.st-key-n8n_section,.st-key-n8n_template{max-width:1280px}"
-        ".st-key-n8n_narrow{display:none}"
+        "<style>.st-key-n8n_narrow{display:none}"
         "@media(max-width:1200px){.st-key-n8n_wide{display:none}"
         ".st-key-n8n_narrow{display:flex;max-width:560px}}</style>"
     )

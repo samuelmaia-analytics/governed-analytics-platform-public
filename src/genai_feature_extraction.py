@@ -1,6 +1,8 @@
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -54,6 +56,61 @@ REFERENCE_OUTPUTS = {
         "summary": "Wallet-style phone case with mirror, card slots, RFID shielding and kickstand for Samsung Galaxy S8 Plus.",
     }
 }
+
+
+_LIST_FIELDS = (
+    "compatibility",
+    "quality_signals",
+    "functional_features",
+    "security_features",
+    "aesthetic_signals",
+    "target_use_cases",
+)
+_FIELDS = ("category", "material", *_LIST_FIELDS, "summary")
+# Category, uses and summary are interpretations, so they are not compared to the text.
+_GROUNDED_FIELDS = ("material", *_LIST_FIELDS[:-1])
+
+
+def contract_violations(features: Any) -> list[str]:
+    """Return the fields that are missing, unexpected or have the wrong type."""
+    if not isinstance(features, dict):
+        return list(_FIELDS)
+
+    def is_valid(field: str) -> bool:
+        if field not in features:
+            return False
+        value = features[field]
+        if field in _LIST_FIELDS:
+            return isinstance(value, list) and all(
+                isinstance(item, str) and item.strip() for item in value
+            )
+        if field == "material" and value is None:
+            return True
+        return isinstance(value, str) and bool(value.strip())
+
+    invalid = [field for field in _FIELDS if not is_valid(field)]
+    return invalid + sorted(str(field) for field in features if field not in _FIELDS)
+
+
+def _words(text: str) -> set[str]:
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return set(re.findall(r"[a-z0-9]+", plain.lower()))
+
+
+def unsupported_values(features: dict[str, Any], source_text: str) -> dict[str, list[str]]:
+    """Return the attributes with a word that is absent from the source text.
+
+    It is a literal comparison: a synonym is also reported, for a person to review.
+    """
+    source = _words(source_text)
+    found: dict[str, list[str]] = {}
+    for field in _GROUNDED_FIELDS:
+        value = features.get(field)
+        items = value if isinstance(value, list) else [value] if value else []
+        missing = [item for item in items if not _words(item) or not _words(item) <= source]
+        if missing:
+            found[field] = missing
+    return found
 
 
 def build_prompt(title: str, description: str) -> str:
@@ -138,6 +195,11 @@ def extract_features(df: pd.DataFrame, mode: str, model: str) -> list[Extraction
             model_name = "reference_output"
         else:
             features = call_openai(prompt, model=model)
+            if violations := contract_violations(features):
+                raise ValueError(
+                    f"Resposta do modelo fora do contrato para source_id={row.source_id}: "
+                    + ", ".join(violations)
+                )
             extraction_mode = "openai_api"
             model_name = model
 
@@ -180,6 +242,10 @@ def flatten_results(results: list[ExtractionResult]) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+def values_to_review(item: ExtractionResult) -> dict[str, list[str]]:
+    return unsupported_values(item.features, f"{item.title}. {item.product_description}")
+
+
 def write_jsonl(results: list[ExtractionResult], path: Path) -> None:
     ensure_directory(path.parent)
     with path.open("w", encoding="utf-8") as fh:
@@ -189,6 +255,7 @@ def write_jsonl(results: list[ExtractionResult], path: Path) -> None:
                 "title": item.title,
                 "product_description": item.product_description,
                 "features": item.features,
+                "needs_review": values_to_review(item),
                 "extraction_mode": item.extraction_mode,
                 "model_name": item.model_name,
             }
@@ -247,6 +314,9 @@ def main() -> None:
 
     print(f"Features geradas com sucesso: {args.output_csv}")
     print(f"Payload JSONL salvo em: {args.output_jsonl}")
+    pending = [str(item.source_id) for item in results if values_to_review(item)]
+    if pending:
+        print(f"Atributos sem apoio no texto, para revisão: {', '.join(pending)}")
 
 
 if __name__ == "__main__":

@@ -90,9 +90,12 @@ def t(key: str, locale: Locale) -> str:
 
 
 def build_locale_selector() -> Locale:
-    st.sidebar.header(t("language_header", LOCALE_PT_BR))
+    # The labels come before the choice is returned, so they use the stored one.
+    is_en = st.session_state.get("governance_app_locale") == "English (US)"
+    current = LOCALE_EN_US if is_en else LOCALE_PT_BR
+    st.sidebar.header(t("language_header", current))
     selected = st.sidebar.selectbox(
-        t("language_label", LOCALE_PT_BR),
+        t("language_label", current),
         options=["Português (Brasil)", "English (US)"],
         key="governance_app_locale",
     )
