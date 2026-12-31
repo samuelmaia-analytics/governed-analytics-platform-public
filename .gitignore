@@ -83,6 +83,7 @@ data/external/*
 !/data/README.md
 !/data/samples/gap_public_demo_synthetic_v1.parquet
 !/data/published/monitoring/publication_decision.json
+!/data/public/olist_totals_v1.json
 /powerbi/*.csv
 /powerbi/*.png
 *.pbix

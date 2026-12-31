@@ -5,12 +5,10 @@ public Olist data. The site does not need it and does not connect to Snowflake.
 
 ## Before you start
 
-This edition does not ship the approved totals file, `data/public/olist_totals_v1.json`.
-Without it, the scripts stop with "The Olist totals are not authorized for this use".
-Build the analytical table with the Olist files, run `scripts/build_olist_totals.py`,
-review the result and add its SHA-256 to `config/public_distribution_authorizations.json`
-in your copy, with the purpose `olist_totals_dashboard`. With the original Kaggle files, the
-SHA-256 is the `totals_sha256` of `fabric/evidence/olist_evidence.json`.
+The approved totals file, `data/public/olist_totals_v1.json`, is in this repository.
+The scripts stop with "The Olist totals are not authorized for this use" if its content
+changes or its approval is revoked. To build it again from the original Kaggle files, run
+`scripts/build_olist_totals.py`. The result must have the same SHA-256.
 
 ## Cost
 

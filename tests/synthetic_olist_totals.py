@@ -1,4 +1,4 @@
-"""Synthetic Olist totals for the tests. The approved real file is not distributed here."""
+"""Synthetic Olist totals for the tests that must not depend on the real file."""
 
 from __future__ import annotations
 

@@ -43,8 +43,8 @@ Nenhuma delas publicou dados: a análise de privacidade recomendou bloquear a pu
 
 ## Limites desta edição
 
-- **Dados:** o repositório traz uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
-- **Snowflake e Fabric:** foram testes pontuais, em 30/12/2026. O repositório traz o código e o resultado das verificações. O arquivo de totais da Olist usado na comparação não é distribuído aqui, então repetir o teste exige gerá-lo e autorizá-lo.
+- **Dados:** as páginas de receita, vendedores e retenção usam [totais reais do Olist](data/public/olist_totals_v1.json), sem linhas individuais e sem grupos com menos de 10 registros. As outras usam uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
+- **Snowflake e Fabric:** foram testes pontuais, em 30/12/2026. O repositório traz o código e o resultado das verificações. A comparação usa o arquivo de totais do Olist que está no repositório.
 - **Publication Gate:** a publicação e a exportação para o Power BI só rodam por `scripts/run_governance_pipeline.py`, depois de uma decisão aprovada no PostgreSQL. Os outros comandos recusam essas etapas, mas um código Python que importe as funções internas ainda pode contorná-las.
 - **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário do pedido não é publicado, só o dia, mas a data e os valores juntos ainda podem permitir a reidentificação por cruzamento.
 - **n8n:** roda no computador local e só enquanto ele e o contêiner estão ligados. O painel mostra execuções registradas, não um status ao vivo.
@@ -85,8 +85,8 @@ Four local n8n executions, on December 29 and 30, 2026, show how the pipeline re
 
 Limits of this edition:
 
-- **Data:** the repository ships a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
-- **Snowflake and Fabric:** one-time tests, run on December 30, 2026. The repository has the code (`sql/snowflake/`, `fabric/`) and the result of the checks. The Olist totals file used in the comparison is not distributed here, so repeating the test requires generating and authorizing it.
+- **Data:** the revenue, seller and retention pages use [real Olist totals](data/public/olist_totals_v1.json), with no individual rows and no group smaller than 10. The other pages use a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
+- **Snowflake and Fabric:** one-time tests, run on December 30, 2026. The repository has the code (`sql/snowflake/`, `fabric/`) and the result of the checks. The comparison uses the Olist totals file in this repository.
 - **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
 - **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Only the order date is published, not the time, but dates and values together may still allow reidentification by matching.
 - **n8n:** it runs on a local computer, only while the computer and the container are on. The dashboard shows recorded executions, not a live status.

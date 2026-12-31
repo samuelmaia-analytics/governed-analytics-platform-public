@@ -4,17 +4,33 @@ import streamlit as st
 
 from app.components.ui import PUBLIC_REPOSITORY
 from app.i18n import LOCALE_EN_US, Locale
+from src.olist_totals import load_totals
 
 
 def render_about(locale: Locale) -> None:
     is_en = locale == LOCALE_EN_US
     st.title("About the project" if is_en else "Sobre o projeto")
     st.write(
-        "GAP is an independent portfolio project. Its public demo uses synthetic data "
-        "to demonstrate how quality and publication controls reduce the risk of analysis based on incomplete data or unauthorized distribution."
+        "GAP is an independent portfolio project. It shows "
+        "how quality and publication controls reduce the risk of analysis based on incomplete data or unauthorized distribution."
         if is_en
         else "O GAP é um projeto independente de portfólio sobre operação de marketplace. "
-        "A experiência pública usa uma amostra sintética para demonstrar análises de receita, sellers e retenção com controles de qualidade e publicação."
+        "Ele demonstra análises de receita, vendedores e retenção com controles de qualidade e publicação."
+    )
+    st.write(
+        (
+            "Revenue, seller and retention pages use totals of the real, public Olist data. "
+            "The synthetic sample supports the pages that check data row by row."
+            if is_en
+            else "As páginas de receita, vendedores e retenção usam totais dos dados reais e "
+            "públicos do Olist. A amostra sintética serve às páginas que analisam linha a linha."
+        )
+        if load_totals() is not None
+        else (
+            "The pages use a synthetic sample."
+            if is_en
+            else "As páginas usam uma amostra sintética."
+        )
     )
     st.header("Architecture and validation" if is_en else "Arquitetura e validação")
     st.write(

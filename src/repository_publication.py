@@ -18,6 +18,12 @@ PUBLIC_REVOCATIONS = "config/public_revocations.json"
 
 PUBLIC_AUTHORIZATIONS = "config/public_distribution_authorizations.json"
 
+# Each data file needs a grant for its own purpose and exact SHA-256.
+DATA_PURPOSES = {
+    "data/public/olist_totals_v1.json": "olist_totals_dashboard",
+}
+
+
 def _public_distribution_authorized(files: dict[str, bytes], name: str, digest: str) -> bool:
     try:
         payload = json.loads(files[PUBLIC_AUTHORIZATIONS])
@@ -39,7 +45,7 @@ def _public_distribution_authorized(files: dict[str, bytes], name: str, digest: 
         and item.get("file") == name
         and item.get("sha256") == digest
         and item.get("audience") == "public"
-        and item.get("purpose") == "synthetic_demo_preview"
+        and item.get("purpose") == DATA_PURPOSES.get(name, "synthetic_demo_preview")
         and item.get("status") == "Approved"
         and item.get("publication_authorized") is True
         for item in authorizations
@@ -47,6 +53,7 @@ def _public_distribution_authorized(files: dict[str, bytes], name: str, digest: 
 
 SAFE_DATA = {
     "data/README.md",
+    "data/public/olist_totals_v1.json",
     "data/published/monitoring/publication_decision.json",
     "data/samples/gap_public_demo_synthetic_v1.parquet",
 }

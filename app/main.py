@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import streamlit as st
 from streamlit.navigation.page import StreamlitPage
@@ -52,8 +53,14 @@ from app.views.revenue_analytics import render_revenue_analytics  # noqa: E402
 from app.views.seller_performance import render_seller_performance  # noqa: E402
 from app.views.snowflake_explorer import render_snowflake_explorer  # noqa: E402
 from src.duckdb_engine import get_duckdb_version  # noqa: E402
+from src.olist_totals import load_totals  # noqa: E402
 from src.public_mode import is_public_visitor_mode  # noqa: E402
 
+from app.views.olist_analytics import (  # noqa: E402
+    render_olist_retention,
+    render_olist_revenue,
+    render_olist_sellers,
+)
 from app.views.public_architecture import render_public_architecture  # noqa: E402
 from src.streamlit_architecture_view import architecture_view_enabled  # noqa: E402
 
@@ -120,17 +127,31 @@ def _render_report_page(context: GovernanceAppContext, locale: str) -> None:
     render_governance_report(context.report_paths, locale)
 
 
+def _olist_totals() -> dict[str, Any] | None:
+    # The grant is checked on every run, so a revocation takes effect at once.
+    return load_totals() if is_public_visitor_mode() else None
+
+
 def _render_revenue_page(context: GovernanceAppContext, locale: str) -> None:
+    if totals := _olist_totals():
+        render_olist_revenue(totals, locale)
+        return
     render_revenue_analytics(context.df, locale)
 
 
 def _render_seller_performance_page(
     _context: GovernanceAppContext, locale: str
 ) -> None:
+    if totals := _olist_totals():
+        render_olist_sellers(totals, locale)
+        return
     render_seller_performance(locale, df=_context.df)
 
 
 def _render_cohort_retention_page(_context: GovernanceAppContext, locale: str) -> None:
+    if totals := _olist_totals():
+        render_olist_retention(totals, locale)
+        return
     render_cohort_retention(locale, df=_context.df)
 
 

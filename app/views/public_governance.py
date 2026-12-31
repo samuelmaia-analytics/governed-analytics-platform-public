@@ -25,6 +25,7 @@ from app.views.governance_control_center import (
 from src.data_loader import DEFAULT_PUBLIC_DEMO_DATASET
 from src.data_quality import run_data_quality_checks
 from src.governance_types import DataQualityResult, PrivacyRiskResult
+from src.olist_totals import TOTALS_PATH, load_totals
 from src.public_distribution_authorization import public_demo_authorization_complete
 from src.public_revocation import PROJECT_ROOT
 from src.publication_gate import (
@@ -984,17 +985,17 @@ def render_public_controls(
     )
 
 
-def _sample_hash() -> str | None:
-    """Return the SHA-256 of the file in use, only when it has an approval."""
-    if not public_demo_authorization_complete(PROJECT_ROOT):
+def _data_hash(name: str, confirmed: bool) -> str | None:
+    """Return the SHA-256 of a file only when its approval was confirmed."""
+    if not confirmed:
         return None
-    return hashlib.sha256(DEFAULT_PUBLIC_DEMO_DATASET.read_bytes()).hexdigest()
+    return hashlib.sha256((PROJECT_ROOT / name).read_bytes()).hexdigest()
 
 
 def render_public_evidence(
     documents: Sequence[tuple[str, str]], locale: Locale
 ) -> None:
-    """Show the approved sample and the documents, already checked by the caller."""
+    """Show the approved data and the documents, already checked by the caller."""
     is_en = locale == LOCALE_EN_US
     _title(
         "Evidências e rastreabilidade",
@@ -1010,21 +1011,36 @@ def render_public_evidence(
         "Se um byte mudar, ou se a aprovação for revogada, o painel deixa de usar o arquivo."
     )
     st.header("Approved data" if is_en else "Dados aprovados")
-    digest = _sample_hash()
-    if digest is None:
-        st.warning(
-            "The synthetic sample is not in use: its content was not confirmed."
+    files = (
+        (
+            "Real Olist totals" if is_en else "Totais reais do Olist",
+            "Revenue, sellers and retention. No individual rows."
             if is_en
-            else "A amostra sintética está fora de uso: o conteúdo não foi confirmado."
-        )
-    else:
+            else "Receita, vendedores e retenção. Sem linhas individuais.",
+            _data_hash(TOTALS_PATH, load_totals(PROJECT_ROOT) is not None),
+        ),
+        (
+            "Synthetic sample" if is_en else "Amostra sintética",
+            "Quality, catalog, privacy and controls. No real customer or order."
+            if is_en
+            else "Qualidade, catálogo, privacidade e controles. Sem cliente ou pedido real.",
+            _data_hash(
+                DEFAULT_PUBLIC_DEMO_DATASET.relative_to(PROJECT_ROOT).as_posix(),
+                public_demo_authorization_complete(PROJECT_ROOT),
+            ),
+        ),
+    )
+    for name, description, digest in files:
         with st.container(border=True):
-            st.subheader("Synthetic sample" if is_en else "Amostra sintética")
-            st.write(
-                "Used in the analysis and governance pages. It has no real customer or order."
-                if is_en
-                else "Usada nas páginas de análise e de governança. Não tem cliente ou pedido real."
-            )
+            st.subheader(name)
+            st.write(description)
+            if digest is None:
+                st.warning(
+                    "Not in use: the content was not confirmed."
+                    if is_en
+                    else "Fora de uso: o conteúdo não foi confirmado."
+                )
+                continue
             st.code(digest, language=None, wrap_lines=True)
             st.caption("Checked in this session" if is_en else "Conferido nesta sessão")
 
