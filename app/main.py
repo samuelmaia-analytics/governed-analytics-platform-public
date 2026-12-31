@@ -34,6 +34,13 @@ from app.views.governance_control_center import (  # noqa: E402
 from app.views.governance_report import render_governance_report  # noqa: E402
 from app.views.lgpd_privacy_risk import render_lgpd_privacy_risk  # noqa: E402
 from app.views.n8n_automation import render_n8n_automation  # noqa: E402
+from app.views.public_governance import (  # noqa: E402
+    render_public_catalog,
+    render_public_controls,
+    render_public_eda,
+    render_public_privacy,
+    render_public_quality,
+)
 from app.views.public_integrations import (  # noqa: E402
     render_public_automation,
     render_public_snowflake,
@@ -80,20 +87,32 @@ def _render_executive_page(
 
 
 def _render_catalog_page(context: GovernanceAppContext, locale: str) -> None:
+    if is_public_visitor_mode():
+        render_public_catalog(context.df, context.classification_df, locale)
+        return
     render_data_catalog(context.df, context.classification_df, locale)
 
 
 def _render_lgpd_page(context: GovernanceAppContext, locale: str) -> None:
+    if is_public_visitor_mode():
+        render_public_privacy(context.classification_df, context.risk_result, locale)
+        return
     render_lgpd_privacy_risk(
         context.df, context.classification_df, context.risk_result, locale
     )
 
 
 def _render_quality_page(context: GovernanceAppContext, locale: str) -> None:
+    if is_public_visitor_mode():
+        render_public_quality(context.df, context.quality_results, locale)
+        return
     render_data_quality(context.quality_results, context.quality_table, locale)
 
 
 def _render_eda_page(context: GovernanceAppContext, locale: str) -> None:
+    if is_public_visitor_mode():
+        render_public_eda(context.df, locale)
+        return
     render_eda(context.df, locale)
 
 
@@ -124,6 +143,15 @@ def _render_assistant_page(_context: GovernanceAppContext | None, locale: str) -
 
 
 def _render_control_center_page(context: GovernanceAppContext, locale: str) -> None:
+    if is_public_visitor_mode():
+        render_public_controls(
+            context.classification_df,
+            context.risk_result,
+            context.quality_results,
+            context.public_distribution_gate,
+            locale,
+        )
+        return
     render_governance_control_center(
         context.df,
         context.classification_df,
@@ -320,10 +348,10 @@ def main() -> None:
             if context is not None
             else _render_dataset_required(
                 locale,
-                title=("Data Quality" if is_en else "Data Quality"),
+                title=("Data Quality" if is_en else "Qualidade de Dados"),
             )
         ),
-        title=("Data Quality" if is_en else "Data Quality"),
+        title=("Data Quality" if is_en else "Qualidade de Dados"),
         icon=":material/check_circle:",
         url_path="data-quality",
     )
@@ -333,10 +361,10 @@ def main() -> None:
             if context is not None
             else _render_dataset_required(
                 locale,
-                title=("Seller Performance" if is_en else "Seller Performance"),
+                title=("Seller Performance" if is_en else "Desempenho de vendedores"),
             )
         ),
-        title=("Seller Performance" if is_en else "Desempenho de sellers"),
+        title=("Seller Performance" if is_en else "Desempenho de vendedores"),
         icon=":material/storefront:",
         url_path="seller-performance",
     )
@@ -346,7 +374,7 @@ def main() -> None:
             if context is not None
             else _render_dataset_required(
                 locale,
-                title=("Cohort Retention" if is_en else "Cohort Retention"),
+                title=("Cohort Retention" if is_en else "Retenção de clientes"),
             )
         ),
         title=("Cohort Retention" if is_en else "Retenção de clientes"),
@@ -414,13 +442,13 @@ def main() -> None:
         lambda: _render_n8n_automation_page(
             context if context is not None else None, locale
         ),
-        title=("n8n Automation" if is_en else "n8n Automation"),
+        title=("n8n Automation" if is_en else "Automação com n8n"),
         icon=":material/account_tree:",
         url_path="n8n-automation",
     )
     genai_page = st.Page(
         lambda: _render_genai_page(context if context is not None else None, locale),
-        title=("GenAI Insights" if is_en else "GenAI Insights"),
+        title=("GenAI Insights" if is_en else "Insights GenAI"),
         icon=":material/auto_awesome:",
         url_path="genai-insights",
     )
@@ -436,7 +464,7 @@ def main() -> None:
         lambda: _render_snowflake_page(
             context if context is not None else None, locale
         ),
-        title=("Snowflake Explorer" if is_en else "Snowflake Explorer"),
+        title=("Snowflake Explorer" if is_en else "Explorador Snowflake"),
         icon=":material/database:",
         url_path="snowflake-explorer",
     )
@@ -455,7 +483,12 @@ def main() -> None:
     )
     sections: dict[str, list[StreamlitPage]] = {
         ("Executive View" if is_en else "Visão Executiva"): [overview_page],
-        "Analytics": [revenue_page, seller_page, cohort_page, eda_page],
+        ("Analytics" if is_en else "Análises"): [
+            revenue_page,
+            seller_page,
+            cohort_page,
+            eda_page,
+        ],
         ("Quality & Governance" if is_en else "Qualidade e Governança"): [
             quality_page,
             catalog_page,
