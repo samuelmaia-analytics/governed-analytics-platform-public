@@ -40,7 +40,7 @@ def build_reviews_agg(reviews: pd.DataFrame) -> pd.DataFrame:
             latest_review_answer_timestamp=("review_answer_timestamp", "max"),
             has_review_comment=(
                 "review_comment_message",
-                lambda s: int(s.fillna("").str.strip().ne("").any()),
+                lambda s: int(s.dropna().astype("string").str.strip().ne("").any()),
             ),
         )
         .reset_index()

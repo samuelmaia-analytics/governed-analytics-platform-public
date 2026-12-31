@@ -13,10 +13,10 @@ def dataset_overview(df: pd.DataFrame) -> dict[str, object]:
         "total_columns": int(df.shape[1]),
         "numeric_columns": int(df.select_dtypes(include=["number"]).shape[1]),
         "categorical_columns": int(
-            df.select_dtypes(include=["object", "category"]).shape[1]
+            df.select_dtypes(include=["object", "string", "category"]).shape[1]
         ),
         "datetime_columns": int(
-            df.select_dtypes(include=["datetime64[ns]", "datetimetz"]).shape[1]
+            df.select_dtypes(include=["datetime", "datetimetz"]).shape[1]
         ),
     }
 
@@ -54,7 +54,7 @@ def dtype_distribution(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def top_categories(df: pd.DataFrame, top_n: int = 5) -> pd.DataFrame:
-    categorical_columns = df.select_dtypes(include=["object", "category"]).columns
+    categorical_columns = df.select_dtypes(include=["object", "string", "category"]).columns
     rows: list[dict[str, object]] = []
     for column in categorical_columns:
         counts = df[column].fillna("null").astype(str).value_counts().head(top_n)
