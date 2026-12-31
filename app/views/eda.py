@@ -45,6 +45,7 @@ _DESCRIPTIVE_LABELS_PT = {
 
 _DTYPE_LABELS_PT = {
     "object": "Texto / categórico",
+    "str": "Texto / categórico",
     "float64": "Decimal",
     "int64": "Inteiro",
     "bool": "Booleano",

@@ -5,5 +5,5 @@ def add_reference_date(
     df: pd.DataFrame, column_name: str = "reference_date"
 ) -> pd.DataFrame:
     enriched = df.copy()
-    enriched[column_name] = pd.Timestamp.utcnow().date()
+    enriched[column_name] = pd.Timestamp.now("UTC").date()
     return enriched

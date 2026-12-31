@@ -11,6 +11,7 @@ from pandas.api.types import (
     is_datetime64_any_dtype,
     is_numeric_dtype,
     is_object_dtype,
+    is_string_dtype,
 )
 
 if __package__ is None or __package__ == "":
@@ -79,7 +80,7 @@ def classify_columns(df: pd.DataFrame) -> dict[str, list[str]]:
             numeric_columns.append(column)
             continue
 
-        if is_object_dtype(series):
+        if is_object_dtype(series) or is_string_dtype(series):
             categorical_columns.append(column)
 
     return {

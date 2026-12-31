@@ -150,7 +150,11 @@ def build_cohort_slice(df: pd.DataFrame) -> pd.DataFrame:
     unique_baseline = baseline.drop_duplicates("customer", keep=False).set_index(
         "customer"
     )
-    acquisition = df["customer_unique_id"].map(unique_baseline["month"])
+    # Series.map fails in pandas 3 when no customer has a valid first purchase.
+    acquisition = pd.Series(
+        unique_baseline["month"].reindex(df["customer_unique_id"]).array,
+        index=df.index,
+    )
     first_observed_month = (
         order_month.where(df["order_id"].notna())
         .groupby(df["customer_unique_id"])
