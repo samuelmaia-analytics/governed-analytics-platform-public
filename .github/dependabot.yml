@@ -11,7 +11,7 @@ updates:
     open-pull-requests-limit: 10
     # An empty list keeps Dependabot from applying its default labels.
     labels: []
-    # Streamlit 1.67.0 rejects pyarrow 27, which made every run fail. Review this
+    # Streamlit 1.69.0 rejects pyarrow 27, which made every run fail. Review this
     # rule when Streamlit is updated. Security updates are not affected.
     ignore:
       - dependency-name: "pyarrow"
