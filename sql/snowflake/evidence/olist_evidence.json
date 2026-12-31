@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-12-30T20:41:23+00:00",
+  "snowflake_version": "10.44.109",
+  "source": "Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0)",
+  "note": "Durations include the network. No account, user, key or individual row is included.",
+  "checks": [
+    {
+      "check": "Files sent and loaded",
+      "passed": true,
+      "detail": "3 files",
+      "duration_ms": 8869
+    },
+    {
+      "check": "Loaded rows match the files",
+      "passed": true,
+      "detail": "orders 99441, order_items 112650, customers 99441",
+      "duration_ms": 415
+    },
+    {
+      "check": "Rules and totals ran in Snowflake",
+      "passed": true,
+      "detail": "7 tables",
+      "duration_ms": 6332
+    },
+    {
+      "check": "Every item is in the result or in the Quarantine",
+      "passed": true,
+      "detail": "112650 kept, 0 in Quarantine",
+      "duration_ms": 388
+    },
+    {
+      "check": "Every value of monthly_region matches the approved totals",
+      "passed": true,
+      "detail": "100 rows, 98353 orders",
+      "duration_ms": 230
+    },
+    {
+      "check": "Every value of customer_state matches the approved totals",
+      "passed": true,
+      "detail": "27 rows, 98353 orders",
+      "duration_ms": 201
+    },
+    {
+      "check": "Reader cannot see individual rows",
+      "passed": true,
+      "detail": "error 2003",
+      "duration_ms": 110
+    },
+    {
+      "check": "Reader cannot change the totals",
+      "passed": true,
+      "detail": "error 3001",
+      "duration_ms": 100
+    }
+  ]
+}

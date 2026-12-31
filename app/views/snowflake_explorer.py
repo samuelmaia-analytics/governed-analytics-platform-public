@@ -100,7 +100,7 @@ def render_snowflake_explorer(locale: str) -> None:
             st.code(
                 "SNOWFLAKE_ACCOUNT\n"
                 "SNOWFLAKE_USER\n"
-                "SNOWFLAKE_PASSWORD\n"
+                "SNOWFLAKE_PRIVATE_KEY_FILE (or SNOWFLAKE_PASSWORD)\n"
                 "SNOWFLAKE_WAREHOUSE\n"
                 "SNOWFLAKE_DATABASE\n"
                 "SNOWFLAKE_SCHEMA"
@@ -288,7 +288,7 @@ def render_snowflake_explorer(locale: str) -> None:
         st.code(
             "SNOWFLAKE_ACCOUNT\n"
             "SNOWFLAKE_USER\n"
-            "SNOWFLAKE_PASSWORD\n"
+            "SNOWFLAKE_PRIVATE_KEY_FILE (or SNOWFLAKE_PASSWORD)\n"
             "SNOWFLAKE_WAREHOUSE\n"
             "SNOWFLAKE_DATABASE\n"
             "SNOWFLAKE_SCHEMA"

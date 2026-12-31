@@ -1,1 +1,4 @@
 docs/public-rag/*.md text eol=lf
+# The approval is for the exact bytes, so line endings must not change.
+sql/snowflake/evidence/olist_evidence.json -text
+fabric/evidence/olist_evidence.json -text

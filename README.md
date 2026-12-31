@@ -22,6 +22,8 @@ Dados inconsistentes podem chegar a relatórios executivos quando os critérios 
 | Assistente de governança que responde com as fontes recuperadas | [`src/public_governance_rag.py`](src/public_governance_rag.py) · [`docs/public-rag/`](docs/public-rag/) |
 | Automação com n8n: fluxo local no Docker e execuções registradas | [`workflows/n8n/local/`](workflows/n8n/local/) |
 | Consulta opcional ao Snowflake, só com comandos de leitura | [`src/snowflake_connector.py`](src/snowflake_connector.py) |
+| Teste no Snowflake com dados públicos da Olist | [`sql/snowflake/`](sql/snowflake/) |
+| Teste no Microsoft Fabric e no Power BI com os mesmos dados | [`fabric/`](fabric/) |
 | Testes automatizados | [`tests/`](tests/) |
 
 O processamento roda localmente. Os workflows de [`.github/workflows/`](.github/workflows/) verificam testes, lint, segurança, política e publicação, e outro abre a demonstração todos os dias para mantê-la disponível.
@@ -42,10 +44,11 @@ Nenhuma delas publicou dados: a análise de privacidade recomendou bloquear a pu
 ## Limites desta edição
 
 - **Dados:** o repositório traz uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
+- **Snowflake e Fabric:** foram testes pontuais, em 30/12/2026. O repositório traz o código e o resultado das verificações. O arquivo de totais da Olist usado na comparação não é distribuído aqui, então repetir o teste exige gerá-lo e autorizá-lo.
 - **Publication Gate:** a publicação e a exportação para o Power BI só rodam por `scripts/run_governance_pipeline.py`, depois de uma decisão aprovada no PostgreSQL. Os outros comandos recusam essas etapas, mas um código Python que importe as funções internas ainda pode contorná-las.
 - **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário do pedido não é publicado, só o dia, mas a data e os valores juntos ainda podem permitir a reidentificação por cruzamento.
 - **n8n:** roda no computador local e só enquanto ele e o contêiner estão ligados. O painel mostra execuções registradas, não um status ao vivo.
-- **Snowflake:** exige configuração própria, e este repositório não registra uma conexão real. O filtro analisa só o texto do comando, por isso o papel usado no Snowflake também precisa ser restrito à leitura.
+- **Página de consulta ao Snowflake:** exige configuração própria. O filtro analisa só o texto do comando, por isso o papel usado no Snowflake também precisa ser restrito à leitura.
 - **Azure e AWS:** são arquiteturas de referência, sem implantação. As páginas separam o fluxo local (**AS-IS**) da proposta em nuvem (**TO-BE**) e têm descrição em texto. Os diagramas ficam fora deste repositório e só aparecem depois da conferência do SHA-256 e da política de revogação.
 
 ## Execução e documentação
@@ -83,10 +86,11 @@ Four local n8n executions, on December 29 and 30, 2026, show how the pipeline re
 Limits of this edition:
 
 - **Data:** the repository ships a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
+- **Snowflake and Fabric:** one-time tests, run on December 30, 2026. The repository has the code (`sql/snowflake/`, `fabric/`) and the result of the checks. The Olist totals file used in the comparison is not distributed here, so repeating the test requires generating and authorizing it.
 - **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
 - **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Only the order date is published, not the time, but dates and values together may still allow reidentification by matching.
 - **n8n:** it runs on a local computer, only while the computer and the container are on. The dashboard shows recorded executions, not a live status.
-- **Snowflake:** it needs your own configuration, and this repository records no real connection. The filter reads only the text of the command, so the Snowflake role must also be limited to reading.
+- **Snowflake query page:** it needs your own configuration. The filter reads only the text of the command, so the Snowflake role must also be limited to reading.
 - **Azure and AWS:** reference architectures, not deployments. Each page separates the local workflow (**AS-IS**) from the cloud proposal (**TO-BE**) and has a text description. The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
 
 To run it, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. The app needs no key. Publishing, the Power BI export and the published dbt mart need `GAP_PSEUDONYMIZATION_KEY` in `.env`, created with the command shown above. Run the tests with `python -m pytest tests`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.

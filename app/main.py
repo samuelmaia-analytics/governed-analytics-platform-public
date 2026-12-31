@@ -25,6 +25,7 @@ from app.views.executive_overview import (  # noqa: E402
     render_executive_overview,
     render_governed_flow,
 )
+from app.views.fabric_test import render_fabric_test  # noqa: E402
 from app.views.genai_insights import render_genai_insights  # noqa: E402
 from app.views.governance_assistant import render_governance_assistant  # noqa: E402
 from app.views.governance_control_center import (  # noqa: E402
@@ -439,6 +440,12 @@ def main() -> None:
         icon=":material/database:",
         url_path="snowflake-explorer",
     )
+    fabric_page = st.Page(
+        lambda: render_fabric_test(is_en),
+        title="Microsoft Fabric",
+        icon=":material/lan:",
+        url_path="microsoft-fabric",
+    )
 
     about_page = st.Page(
         lambda: render_about(locale),
@@ -462,6 +469,7 @@ def main() -> None:
             genai_page,
             assistant_page,
             snowflake_page,
+            fabric_page,
         ],
         ("Project" if is_en else "Projeto"): [about_page],
     }
