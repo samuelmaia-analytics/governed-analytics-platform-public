@@ -3,3 +3,7 @@ docs/public-rag/*.md text eol=lf
 sql/snowflake/evidence/olist_evidence.json -text
 fabric/evidence/olist_evidence.json -text
 data/public/olist_totals_v1.json -text
+# Dependabot writes these files with LF. CRLF made every update rewrite them.
+pyproject.toml text eol=lf
+requirements.txt text eol=lf
+uv.lock text eol=lf
