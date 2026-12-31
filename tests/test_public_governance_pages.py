@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -213,6 +215,39 @@ def test_evidence_page_shows_only_what_was_confirmed(
     )
     app = _run("render_public_evidence", [], locale)
     assert not app.code and len(app.warning) == 1 and len(app.info) == 1
+
+
+def test_evidence_shows_the_hash_of_the_file_in_use(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    name = "data/samples/gap_public_demo_synthetic_v1.parquet"
+    current = hashlib.sha256(b"current").hexdigest()
+    grants = [
+        {
+            "file": name,
+            "sha256": digest,
+            "purpose": "synthetic_demo_preview",
+            "audience": "public",
+            "status": "Approved",
+            "publication_authorized": True,
+        }
+        for digest in ("0" * 64, current)
+    ]
+    (tmp_path / name).parent.mkdir(parents=True)
+    (tmp_path / name).write_bytes(b"current")
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config/public_distribution_authorizations.json").write_text(
+        json.dumps({"version": 1, "authorizations": grants})
+    )
+    (tmp_path / "config/public_revocations.json").write_text(
+        json.dumps({"version": 1, "revoked_sha256": ["0" * 64], "revoked_artifacts": []})
+    )
+    monkeypatch.setattr(public_governance, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(
+        public_governance, "DEFAULT_PUBLIC_DEMO_DATASET", tmp_path / name
+    )
+    app = _run("render_public_evidence", [], "pt-BR")
+    assert [code.value for code in app.code] == [current]
 
 
 def test_exploratory_page_opens(context: GovernanceAppContext) -> None:

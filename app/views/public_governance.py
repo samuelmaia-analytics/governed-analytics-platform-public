@@ -6,7 +6,7 @@ The internal pages keep the full diagnostics.
 
 from __future__ import annotations
 
-import json
+import hashlib
 from collections.abc import Sequence
 from typing import Any
 
@@ -985,20 +985,10 @@ def render_public_controls(
 
 
 def _sample_hash() -> str | None:
-    """Return the approved SHA-256 only when the file still matches it."""
+    """Return the SHA-256 of the file in use, only when it has an approval."""
     if not public_demo_authorization_complete(PROJECT_ROOT):
         return None
-    name = DEFAULT_PUBLIC_DEMO_DATASET.relative_to(PROJECT_ROOT).as_posix()
-    registry = json.loads(
-        (PROJECT_ROOT / "config/public_distribution_authorizations.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    return next(
-        str(grant["sha256"])
-        for grant in registry["authorizations"]
-        if grant["file"] == name
-    )
+    return hashlib.sha256(DEFAULT_PUBLIC_DEMO_DATASET.read_bytes()).hexdigest()
 
 
 def render_public_evidence(
