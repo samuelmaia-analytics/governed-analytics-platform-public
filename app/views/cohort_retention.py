@@ -28,8 +28,9 @@ def _format_decimal(value: int | float, decimal_places: int) -> str:
     return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def _format_integer(value: int | float) -> str:
-    return f"{int(float(value)):,}".replace(",", ".")
+def _format_integer(value: int | float, *, is_en: bool = False) -> str:
+    formatted = f"{int(float(value)):,}"
+    return formatted if is_en else formatted.replace(",", ".")
 
 
 def _format_percentage(value: int | float) -> str:
@@ -139,18 +140,18 @@ def render_cohort_retention(locale: Locale, df: pd.DataFrame | None = None) -> N
     calculable_cells = int(retention["retention_rate"].notna().sum())
 
     metric_1, metric_2, metric_3, metric_4 = st.columns(4)
-    metric_1.metric("Cohorts analyzed" if is_en else "Cohorts analisados", _format_integer(cohort_count))
+    metric_1.metric("Cohorts analyzed" if is_en else "Cohorts analisados", _format_integer(cohort_count, is_en=is_en))
     metric_2.metric(
         "Observed period" if is_en else "Período analisado",
         f"{period_start} to {period_end}" if is_en else f"{period_start} a {period_end}",
     )
     metric_3.metric(
         "Relative months covered" if is_en else "Meses relativos representados",
-        _format_integer(relative_month_count),
+        _format_integer(relative_month_count, is_en=is_en),
     )
     metric_4.metric(
         "Cells with observable retention" if is_en else "Células com retenção calculável",
-        _format_integer(calculable_cells),
+        _format_integer(calculable_cells, is_en=is_en),
     )
 
     st.markdown("### Leitura executiva")

@@ -990,7 +990,7 @@ def render_governance_control_center(
     st.markdown("### Technical summary" if is_en else "### Leitura técnica")
     if is_en:
         st.write(
-            f"This dataset has {len(df)} rows and {df.shape[1]} columns. The "
+            f"This dataset has {len(df):,} rows and {df.shape[1]} columns. The "
             f"summarized diagnosis is {governance_status}. Privacy risk is "
             f"classified as {risk_result['risk_level']} "
             f"({risk_result['score']}/100), and data quality is "

@@ -63,13 +63,18 @@ _INTERPRETATION_LABELS_PT = {
 }
 
 
-def _format_decimal(value: int | float, decimal_places: int) -> str:
+def _format_decimal(
+    value: int | float, decimal_places: int, *, is_en: bool = False
+) -> str:
     formatted = f"{float(value):,.{decimal_places}f}"
+    if is_en:
+        return formatted
     return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def _format_integer(value: int | float) -> str:
-    return f"{int(float(value)):,}".replace(",", ".")
+def _format_integer(value: int | float, *, is_en: bool = False) -> str:
+    formatted = f"{int(float(value)):,}"
+    return formatted if is_en else formatted.replace(",", ".")
 
 
 def _format_percentage(value: int | float, decimal_places: int = 2) -> str:
@@ -78,7 +83,11 @@ def _format_percentage(value: int | float, decimal_places: int = 2) -> str:
 
 def _translate_known_insight(insight: str, locale: Locale) -> str | None:
     if locale == LOCALE_EN_US:
-        return insight
+        return re.sub(
+            r"\d+(?= rows \([\d.]+%\)\.$)",
+            lambda match: _format_integer(int(match.group()), is_en=True),
+            insight,
+        )
 
     null_match = re.fullmatch(
         r"Highest null concentration is `(.+)` with ([\d.]+)% missing values\.",
@@ -320,29 +329,29 @@ def _render_overview(df: pd.DataFrame, locale: Locale) -> None:
 
     with summary_tab:
         metric_1, metric_2, metric_3, metric_4 = st.columns(4)
-        metric_1.metric("Rows" if is_en else "Registros", _format_integer(len(df)))
+        metric_1.metric("Rows" if is_en else "Registros", _format_integer(len(df), is_en=is_en))
         metric_2.metric(
-            "Columns" if is_en else "Colunas", _format_integer(len(df.columns))
+            "Columns" if is_en else "Colunas", _format_integer(len(df.columns), is_en=is_en)
         )
         metric_3.metric(
             "Numeric columns" if is_en else "Colunas numéricas",
-            _format_integer(numeric_columns),
+            _format_integer(numeric_columns, is_en=is_en),
         )
         metric_4.metric(
             "Columns with missing values" if is_en else "Colunas com nulos",
-            _format_integer(columns_with_nulls),
+            _format_integer(columns_with_nulls, is_en=is_en),
         )
 
         st.markdown("### Technical reading" if is_en else "### Leitura técnica")
         if is_en:
             st.markdown(
-                f"- The current asset has **{_format_integer(len(df))} rows** and "
-                f"**{_format_integer(len(df.columns))} columns**.\n"
-                f"- **{_format_integer(columns_with_nulls)} columns** contain missing "
+                f"- The current asset has **{_format_integer(len(df), is_en=True)} rows** and "
+                f"**{_format_integer(len(df.columns), is_en=True)} columns**.\n"
+                f"- **{_format_integer(columns_with_nulls, is_en=True)} columns** contain missing "
                 "values.\n"
-                f"- Numeric analysis considers **{_format_integer(numeric_columns)} "
+                f"- Numeric analysis considers **{_format_integer(numeric_columns, is_en=True)} "
                 "columns**.\n"
-                f"- The correlation matrix contains **{_format_integer(corr_df.shape[1])} "
+                f"- The correlation matrix contains **{_format_integer(corr_df.shape[1], is_en=True)} "
                 "numeric variables**."
             )
         else:
@@ -550,9 +559,16 @@ def _render_column_analysis(df: pd.DataFrame, locale: Locale) -> None:
     distinct = int(df[column].nunique(dropna=False))
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Linhas" if not is_en else "Rows", len(df))
-    m2.metric("Nulos" if not is_en else "Nulls", f"{null_count} ({null_pct}%)")
-    m3.metric("Distintos" if not is_en else "Distinct", distinct)
+    m1.metric("Linhas" if not is_en else "Rows", _format_integer(len(df), is_en=is_en))
+    null_count_label = _format_integer(null_count, is_en=is_en)
+    null_pct_label = _format_decimal(null_pct, 1, is_en=is_en)
+    m2.metric(
+        "Nulos" if not is_en else "Nulls", f"{null_count_label} ({null_pct_label}%)"
+    )
+    m3.metric(
+        "Distintos" if not is_en else "Distinct",
+        _format_integer(distinct, is_en=is_en),
+    )
     m4.metric("Tipo" if not is_en else "Type", str(df[column].dtype))
 
     is_numeric = pd.api.types.is_numeric_dtype(df[column])

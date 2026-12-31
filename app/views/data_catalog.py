@@ -32,20 +32,25 @@ _ACTION_LABELS_EN = {
 }
 
 
-def _format_decimal(value: int | float, decimal_places: int) -> str:
+def _format_decimal(
+    value: int | float, decimal_places: int, *, is_en: bool = False
+) -> str:
     if pd.isna(value):
         return "—"
     formatted = f"{float(value):,.{decimal_places}f}"
+    if is_en:
+        return formatted
     return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def _format_percentage(value: int | float) -> str:
-    formatted = _format_decimal(value, 2)
+def _format_percentage(value: int | float, *, is_en: bool = False) -> str:
+    formatted = _format_decimal(value, 2, is_en=is_en)
     return formatted if formatted == "—" else f"{formatted}%"
 
 
-def _format_integer(value: int | float) -> str:
-    return f"{int(float(value)):,}".replace(",", ".")
+def _format_integer(value: int | float, *, is_en: bool = False) -> str:
+    formatted = f"{int(float(value)):,}"
+    return formatted if is_en else formatted.replace(",", ".")
 
 
 def render_data_catalog(
@@ -114,31 +119,31 @@ def render_data_catalog(
     metric_1, metric_2, metric_3, metric_4 = st.columns(4)
     metric_1.metric(
         "Cataloged columns" if is_en else "Colunas catalogadas",
-        _format_integer(total_columns),
+        _format_integer(total_columns, is_en=is_en),
     )
     metric_2.metric(
         "Personal data" if is_en else "Dados pessoais",
-        _format_integer(personal_data_columns),
+        _format_integer(personal_data_columns, is_en=is_en),
     )
     metric_3.metric(
         "Indirect identifiers" if is_en else "Identificadores indiretos",
-        _format_integer(indirect_identifier_columns),
+        _format_integer(indirect_identifier_columns, is_en=is_en),
     )
     metric_4.metric(
         "Columns requiring action" if is_en else "Colunas que exigem ação",
-        _format_integer(action_required_columns),
+        _format_integer(action_required_columns, is_en=is_en),
     )
 
     st.markdown("### Executive reading" if is_en else "### Leitura executiva")
     if is_en:
         st.markdown(
-            f"- The current asset has **{_format_integer(len(df))} records** and "
-            f"**{_format_integer(len(df.columns))} cataloged columns**.\n"
-            f"- **{_format_integer(personal_data_columns)} columns** are classified "
+            f"- The current asset has **{_format_integer(len(df), is_en=True)} records** and "
+            f"**{_format_integer(len(df.columns), is_en=True)} cataloged columns**.\n"
+            f"- **{_format_integer(personal_data_columns, is_en=True)} columns** are classified "
             "as personal data.\n"
-            f"- **{_format_integer(indirect_identifier_columns)} columns** are "
+            f"- **{_format_integer(indirect_identifier_columns, is_en=True)} columns** are "
             "indirect identifiers.\n"
-            f"- **{_format_integer(action_required_columns)} columns** have a "
+            f"- **{_format_integer(action_required_columns, is_en=True)} columns** have a "
             "recommended action other than keep."
         )
     else:
@@ -208,9 +213,11 @@ def render_data_catalog(
     )
 
     executive_table = filtered.copy()
-    executive_table["null_pct"] = executive_table["null_pct"].map(_format_percentage)
+    executive_table["null_pct"] = executive_table["null_pct"].map(
+        lambda value: _format_percentage(value, is_en=is_en)
+    )
     executive_table["distinct_values"] = executive_table["distinct_values"].map(
-        _format_integer
+        lambda value: _format_integer(value, is_en=is_en)
     )
     executive_table["lgpd_classification"] = executive_table["lgpd_classification"].map(
         lambda value: classification_labels.get(value, value)

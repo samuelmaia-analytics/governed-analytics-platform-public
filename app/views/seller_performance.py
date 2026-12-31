@@ -59,12 +59,15 @@ def _display_filter_value(value: object) -> str:
     return "Todos" if str(value) == "all" else str(value)
 
 
-def _format_integer(value: int) -> str:
-    return f"{value:,}".replace(",", ".")
+def _format_integer(value: int, *, is_en: bool = False) -> str:
+    formatted = f"{value:,}"
+    return formatted if is_en else formatted.replace(",", ".")
 
 
-def _format_decimal(value: float, decimal_places: int) -> str:
+def _format_decimal(value: float, decimal_places: int, *, is_en: bool = False) -> str:
     formatted = f"{value:,.{decimal_places}f}"
+    if is_en:
+        return formatted
     return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
@@ -72,16 +75,17 @@ def _format_currency(value: int | float) -> str:
     return f"R$ {_format_decimal(float(value), 2)}"
 
 
-def _format_percentage(value: int | float) -> str:
+def _format_percentage(value: int | float, *, is_en: bool = False) -> str:
     if pd.isna(value):
-        return "Indisponível"
-    return f"{_format_decimal(float(value) * 100, 1)}%"
+        return "Unavailable" if is_en else "Indisponível"
+    return f"{_format_decimal(float(value) * 100, 1, is_en=is_en)}%"
 
 
-def _format_delivery_days(value: int | float) -> str:
+def _format_delivery_days(value: int | float, *, is_en: bool = False) -> str:
     if pd.isna(value):
-        return "Indisponível"
-    return f"{_format_decimal(float(value), 1)} dias"
+        return "Unavailable" if is_en else "Indisponível"
+    formatted = _format_decimal(float(value), 1, is_en=is_en)
+    return f"{formatted} {'days' if is_en else 'dias'}"
 
 
 def _format_review_score(value: int | float) -> str:
@@ -239,17 +243,20 @@ def render_seller_performance(locale: Locale, df: pd.DataFrame | None = None) ->
     delivery_display = _format_delivery_days(avg_delivery_days)
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Active sellers" if is_en else "Sellers ativos", _format_integer(seller_count))
+    m1.metric("Active sellers" if is_en else "Sellers ativos", _format_integer(seller_count, is_en=is_en))
     m2.metric(
         ("Unique orders" if public_mode else "Orders per seller (sum)")
         if is_en
         else ("Pedidos únicos" if public_mode else "Pedidos por seller (soma)"),
-        _format_integer(order_count),
+        _format_integer(order_count, is_en=is_en),
     )
-    m3.metric("Average late delivery rate" if is_en else "Taxa média de atraso", delay_display)
+    m3.metric(
+        "Average late delivery rate" if is_en else "Taxa média de atraso",
+        _format_percentage(avg_delay_rate, is_en=is_en),
+    )
     m4.metric(
         "Average delivery time" if is_en else "Tempo médio de entrega",
-        delivery_display,
+        _format_delivery_days(avg_delivery_days, is_en=is_en),
     )
 
     st.markdown("### Leitura executiva")
