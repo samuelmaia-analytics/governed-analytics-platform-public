@@ -13,7 +13,7 @@ def test_pyproject_declares_dev_tooling() -> None:
     content = pyproject_path.read_text(encoding="utf-8")
 
     assert "dev = [" in content
-    assert '"ruff>=0.12,<0.16"' in content
+    assert '"ruff>=0.12,<0.18"' in content
 
 
 def test_uv_lock_exists_with_pinned_core_dependencies() -> None:
