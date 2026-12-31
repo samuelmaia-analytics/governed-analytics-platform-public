@@ -5,6 +5,7 @@ from pathlib import Path
 import streamlit as st
 
 from app.i18n import LOCALE_EN_US, Locale
+from app.views.public_governance import render_public_evidence
 from src.artifact_access import public_document_content
 from src.public_mode import is_public_visitor_mode
 
@@ -58,29 +59,15 @@ def _artifact_presentation(name: str, *, is_en: bool) -> tuple[str, str]:
 
 def render_governance_report(report_paths: dict[str, Path], locale: Locale) -> None:
     is_en = locale == LOCALE_EN_US
-    st.title("Governance Evidence" if is_en else "Evidências de Governança")
     if is_public_visitor_mode():
-        st.caption(
-            "Documents available for public viewing."
-            if is_en
-            else "Documentos disponíveis para visualização pública."
+        checked = (
+            (name, public_document_content(path)) for name, path in report_paths.items()
         )
-        authorized = False
-        for name, path in report_paths.items():
-            content = public_document_content(path)
-            if not content:
-                continue
-            authorized = True
-            title, _ = _artifact_presentation(name, is_en=is_en)
-            with st.expander(title):
-                st.markdown(content)
-        if not authorized:
-            st.info(
-                "No reports are authorized for this view. See About the project for public architecture and validation links."
-                if is_en
-                else "Nenhum relatório autorizado nesta tela. Consulte Sobre o projeto para acessar a arquitetura e as validações públicas."
-            )
+        render_public_evidence(
+            [(name, content) for name, content in checked if content], locale
+        )
         return
+    st.title("Governance Evidence" if is_en else "Evidências de Governança")
     st.subheader(
         (
             "Persisted artifacts documenting data structure, privacy controls, "

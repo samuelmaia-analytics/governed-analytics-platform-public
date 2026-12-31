@@ -69,8 +69,8 @@ def test_public_governance_displays_actual_blocked_gate_despite_passed_checks(
     assert not app.exception
     assert [(metric.label, metric.value) for metric in app.metric] == [
         ("Decisão operacional", "Bloqueado"),
-        ("Checks aprovados", "1/1"),
-        ("Checks reprovados", "0"),
+        ("Validações aprovadas", "1/1"),
+        ("Validações reprovadas", "0"),
     ]
 
 

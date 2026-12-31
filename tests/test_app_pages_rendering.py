@@ -1496,7 +1496,9 @@ def test_public_evidence_displays_only_authorized_content(monkeypatch) -> None:
     ).run()
 
     assert not app.exception
-    assert [item.value for item in app.markdown] == ["Approved public note"]
+    assert [
+        item.value for box in app.expander for item in box.markdown
+    ] == ["Approved public note"]
     assert "synthetic-local" not in str(app)
     assert "restricted_report" not in str(app)
     assert not app.tabs

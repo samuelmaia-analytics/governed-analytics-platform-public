@@ -379,7 +379,7 @@ def render_executive_overview(
                 ":material/insights:",
             ),
             (
-                "Data Quality" if is_en else "Data Quality",
+                "Data Quality" if is_en else "Qualidade de Dados",
                 (quick_pages or {}).get("data_quality"),
                 ":material/check_circle:",
             ),
