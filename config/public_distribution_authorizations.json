@@ -13,6 +13,18 @@
       "rows": 100001,
       "grain": "one row per order_id + order_item_id",
       "notes": "Synthetic-only portfolio fixture. No real Olist records. Approved by owner for public portfolio distribution on 2026-11-24. Keep Publication Gate fail-closed for all other artifacts."
+    },
+    {
+      "file": "data/public/olist_totals_v1.json",
+      "sha256": "6e26d95b74d36b105967182032c18d7800e93ad58f029a543ccaf22f0f3020f2",
+      "purpose": "olist_totals_dashboard",
+      "audience": "public",
+      "status": "Approved",
+      "publication_authorized": true,
+      "generated_by": "scripts/build_olist_totals.py",
+      "grain": "totals only, no group with fewer than 10 orders, customers or sellers",
+      "license": "CC BY-NC-SA 4.0",
+      "notes": "Derived from the Brazilian E-Commerce Public Dataset by Olist. No individual rows and no identifiers."
     }
   ]
 }

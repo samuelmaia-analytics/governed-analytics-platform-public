@@ -205,16 +205,23 @@ def test_privacy_and_catalog_pages(context: GovernanceAppContext, locale: str) -
 def test_evidence_page_shows_only_what_was_confirmed(
     monkeypatch: pytest.MonkeyPatch, locale: str
 ) -> None:
-    content = public_governance.DEFAULT_PUBLIC_DEMO_DATASET.read_bytes()
+    monkeypatch.setattr(public_governance, "load_totals", lambda _root: {"version": 1})
+    paths = (
+        public_governance.PROJECT_ROOT / public_governance.TOTALS_PATH,
+        public_governance.DEFAULT_PUBLIC_DEMO_DATASET,
+    )
     app = _run("render_public_evidence", [("semantic_layer", "Texto aprovado")], locale)
-    assert [code.value for code in app.code] == [hashlib.sha256(content).hexdigest()]
+    assert [code.value for code in app.code] == [
+        hashlib.sha256(path.read_bytes()).hexdigest() for path in paths
+    ]
     assert app.expander[0].markdown[0].value == "Texto aprovado"
     assert not app.warning and not app.info
     monkeypatch.setattr(
         public_governance, "public_demo_authorization_complete", lambda _root: False
     )
+    monkeypatch.setattr(public_governance, "load_totals", lambda _root: None)
     app = _run("render_public_evidence", [], locale)
-    assert not app.code and len(app.warning) == 1 and len(app.info) == 1
+    assert not app.code and len(app.warning) == 2 and len(app.info) == 1
 
 
 def test_evidence_shows_the_hash_of_the_file_in_use(

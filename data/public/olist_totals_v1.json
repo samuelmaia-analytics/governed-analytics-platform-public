@@ -1,0 +1,1863 @@
+{
+ "version": 1,
+ "source": {
+  "name": "Brazilian E-Commerce Public Dataset by Olist",
+  "url": "https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce",
+  "license": "CC BY-NC-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "changes": "Cleaned, joined and summed. Small groups merged. No individual rows."
+ },
+ "period": {
+  "first": "2017-01",
+  "last": "2018-08"
+ },
+ "min_group": 10,
+ "totals": {
+  "orders": 98353,
+  "items": 112279,
+  "gmv": 15786203.57,
+  "customers": 95121,
+  "sellers": 3068,
+  "orders_outside_period": 313
+ },
+ "monthly": [
+  {
+   "month": "2017-01",
+   "region": "Centro-Oeste",
+   "orders": 43,
+   "items": 65,
+   "gmv": 9237.09,
+   "evaluable": 41,
+   "late": 2
+  },
+  {
+   "month": "2017-01",
+   "region": "Nordeste",
+   "orders": 70,
+   "items": 76,
+   "gmv": 12748.91,
+   "evaluable": 67,
+   "late": 4
+  },
+  {
+   "month": "2017-01",
+   "region": "Norte",
+   "orders": 19,
+   "items": 22,
+   "gmv": 5003.28,
+   "evaluable": 17,
+   "late": 0
+  },
+  {
+   "month": "2017-01",
+   "region": "Sudeste",
+   "orders": 508,
+   "items": 617,
+   "gmv": 82798.76,
+   "evaluable": 485,
+   "late": 13
+  },
+  {
+   "month": "2017-01",
+   "region": "Sul",
+   "orders": 149,
+   "items": 175,
+   "gmv": 27400.45,
+   "evaluable": 140,
+   "late": 4
+  },
+  {
+   "month": "2017-02",
+   "region": "Centro-Oeste",
+   "orders": 79,
+   "items": 86,
+   "gmv": 25362.43,
+   "evaluable": 73,
+   "late": 2
+  },
+  {
+   "month": "2017-02",
+   "region": "Nordeste",
+   "orders": 159,
+   "items": 172,
+   "gmv": 27921.89,
+   "evaluable": 155,
+   "late": 9
+  },
+  {
+   "month": "2017-02",
+   "region": "Norte",
+   "orders": 57,
+   "items": 71,
+   "gmv": 16485.6,
+   "evaluable": 55,
+   "late": 0
+  },
+  {
+   "month": "2017-02",
+   "region": "Sudeste",
+   "orders": 1164,
+   "items": 1315,
+   "gmv": 168705.91,
+   "evaluable": 1103,
+   "late": 32
+  },
+  {
+   "month": "2017-02",
+   "region": "Sul",
+   "orders": 274,
+   "items": 307,
+   "gmv": 47804.79,
+   "evaluable": 267,
+   "late": 10
+  },
+  {
+   "month": "2017-03",
+   "region": "Centro-Oeste",
+   "orders": 141,
+   "items": 162,
+   "gmv": 27821.84,
+   "evaluable": 136,
+   "late": 6
+  },
+  {
+   "month": "2017-03",
+   "region": "Nordeste",
+   "orders": 259,
+   "items": 295,
+   "gmv": 52127.28,
+   "evaluable": 245,
+   "late": 35
+  },
+  {
+   "month": "2017-03",
+   "region": "Norte",
+   "orders": 71,
+   "items": 86,
+   "gmv": 14562.88,
+   "evaluable": 70,
+   "late": 9
+  },
+  {
+   "month": "2017-03",
+   "region": "Sudeste",
+   "orders": 1789,
+   "items": 2032,
+   "gmv": 274798.84,
+   "evaluable": 1726,
+   "late": 61
+  },
+  {
+   "month": "2017-03",
+   "region": "Sul",
+   "orders": 381,
+   "items": 425,
+   "gmv": 62737.75,
+   "evaluable": 369,
+   "late": 31
+  },
+  {
+   "month": "2017-04",
+   "region": "Centro-Oeste",
+   "orders": 118,
+   "items": 135,
+   "gmv": 21905.86,
+   "evaluable": 112,
+   "late": 6
+  },
+  {
+   "month": "2017-04",
+   "region": "Nordeste",
+   "orders": 280,
+   "items": 307,
+   "gmv": 54525.75,
+   "evaluable": 262,
+   "late": 43
+  },
+  {
+   "month": "2017-04",
+   "region": "Norte",
+   "orders": 79,
+   "items": 87,
+   "gmv": 13884.38,
+   "evaluable": 76,
+   "late": 3
+  },
+  {
+   "month": "2017-04",
+   "region": "Sudeste",
+   "orders": 1556,
+   "items": 1748,
+   "gmv": 267287.25,
+   "evaluable": 1509,
+   "late": 108
+  },
+  {
+   "month": "2017-04",
+   "region": "Sul",
+   "orders": 358,
+   "items": 407,
+   "gmv": 54819.0,
+   "evaluable": 344,
+   "late": 21
+  },
+  {
+   "month": "2017-05",
+   "region": "Centro-Oeste",
+   "orders": 214,
+   "items": 235,
+   "gmv": 39917.3,
+   "evaluable": 206,
+   "late": 5
+  },
+  {
+   "month": "2017-05",
+   "region": "Nordeste",
+   "orders": 385,
+   "items": 435,
+   "gmv": 73181.08,
+   "evaluable": 369,
+   "late": 11
+  },
+  {
+   "month": "2017-05",
+   "region": "Norte",
+   "orders": 85,
+   "items": 88,
+   "gmv": 15591.67,
+   "evaluable": 82,
+   "late": 3
+  },
+  {
+   "month": "2017-05",
+   "region": "Sudeste",
+   "orders": 2407,
+   "items": 2725,
+   "gmv": 361220.2,
+   "evaluable": 2331,
+   "late": 96
+  },
+  {
+   "month": "2017-05",
+   "region": "Sul",
+   "orders": 569,
+   "items": 653,
+   "gmv": 96280.7,
+   "evaluable": 557,
+   "late": 13
+  },
+  {
+   "month": "2017-06",
+   "region": "Centro-Oeste",
+   "orders": 201,
+   "items": 226,
+   "gmv": 30504.94,
+   "evaluable": 193,
+   "late": 6
+  },
+  {
+   "month": "2017-06",
+   "region": "Nordeste",
+   "orders": 280,
+   "items": 304,
+   "gmv": 59820.88,
+   "evaluable": 269,
+   "late": 19
+  },
+  {
+   "month": "2017-06",
+   "region": "Norte",
+   "orders": 66,
+   "items": 71,
+   "gmv": 14930.8,
+   "evaluable": 64,
+   "late": 3
+  },
+  {
+   "month": "2017-06",
+   "region": "Sudeste",
+   "orders": 2165,
+   "items": 2407,
+   "gmv": 326801.91,
+   "evaluable": 2118,
+   "late": 81
+  },
+  {
+   "month": "2017-06",
+   "region": "Sul",
+   "orders": 505,
+   "items": 575,
+   "gmv": 70904.51,
+   "evaluable": 491,
+   "late": 12
+  },
+  {
+   "month": "2017-07",
+   "region": "Centro-Oeste",
+   "orders": 215,
+   "items": 251,
+   "gmv": 39069.43,
+   "evaluable": 213,
+   "late": 4
+  },
+  {
+   "month": "2017-07",
+   "region": "Nordeste",
+   "orders": 420,
+   "items": 465,
+   "gmv": 71180.56,
+   "evaluable": 405,
+   "late": 41
+  },
+  {
+   "month": "2017-07",
+   "region": "Norte",
+   "orders": 62,
+   "items": 70,
+   "gmv": 10588.38,
+   "evaluable": 59,
+   "late": 3
+  },
+  {
+   "month": "2017-07",
+   "region": "Sudeste",
+   "orders": 2671,
+   "items": 3045,
+   "gmv": 376934.43,
+   "evaluable": 2606,
+   "late": 69
+  },
+  {
+   "month": "2017-07",
+   "region": "Sul",
+   "orders": 601,
+   "items": 688,
+   "gmv": 87198.82,
+   "evaluable": 589,
+   "late": 16
+  },
+  {
+   "month": "2017-08",
+   "region": "Centro-Oeste",
+   "orders": 240,
+   "items": 298,
+   "gmv": 41308.52,
+   "evaluable": 234,
+   "late": 3
+  },
+  {
+   "month": "2017-08",
+   "region": "Nordeste",
+   "orders": 451,
+   "items": 505,
+   "gmv": 97212.28,
+   "evaluable": 438,
+   "late": 33
+  },
+  {
+   "month": "2017-08",
+   "region": "Norte",
+   "orders": 99,
+   "items": 111,
+   "gmv": 25124.04,
+   "evaluable": 98,
+   "late": 0
+  },
+  {
+   "month": "2017-08",
+   "region": "Sudeste",
+   "orders": 2824,
+   "items": 3241,
+   "gmv": 404115.2,
+   "evaluable": 2755,
+   "late": 73
+  },
+  {
+   "month": "2017-08",
+   "region": "Sul",
+   "orders": 679,
+   "items": 755,
+   "gmv": 100444.56,
+   "evaluable": 668,
+   "late": 30
+  },
+  {
+   "month": "2017-09",
+   "region": "Centro-Oeste",
+   "orders": 251,
+   "items": 295,
+   "gmv": 45807.75,
+   "evaluable": 244,
+   "late": 16
+  },
+  {
+   "month": "2017-09",
+   "region": "Nordeste",
+   "orders": 476,
+   "items": 542,
+   "gmv": 100716.62,
+   "evaluable": 461,
+   "late": 65
+  },
+  {
+   "month": "2017-09",
+   "region": "Norte",
+   "orders": 90,
+   "items": 105,
+   "gmv": 21182.0,
+   "evaluable": 90,
+   "late": 8
+  },
+  {
+   "month": "2017-09",
+   "region": "Sudeste",
+   "orders": 2815,
+   "items": 3191,
+   "gmv": 453279.16,
+   "evaluable": 2753,
+   "late": 105
+  },
+  {
+   "month": "2017-09",
+   "region": "Sul",
+   "orders": 611,
+   "items": 698,
+   "gmv": 99413.38,
+   "evaluable": 602,
+   "late": 22
+  },
+  {
+   "month": "2017-10",
+   "region": "Centro-Oeste",
+   "orders": 286,
+   "items": 347,
+   "gmv": 55697.53,
+   "evaluable": 281,
+   "late": 15
+  },
+  {
+   "month": "2017-10",
+   "region": "Nordeste",
+   "orders": 482,
+   "items": 540,
+   "gmv": 110376.13,
+   "evaluable": 470,
+   "late": 50
+  },
+  {
+   "month": "2017-10",
+   "region": "Norte",
+   "orders": 95,
+   "items": 103,
+   "gmv": 17736.14,
+   "evaluable": 92,
+   "late": 6
+  },
+  {
+   "month": "2017-10",
+   "region": "Sudeste",
+   "orders": 3080,
+   "items": 3600,
+   "gmv": 478618.58,
+   "evaluable": 3019,
+   "late": 138
+  },
+  {
+   "month": "2017-10",
+   "region": "Sul",
+   "orders": 625,
+   "items": 732,
+   "gmv": 106883.99,
+   "evaluable": 616,
+   "late": 28
+  },
+  {
+   "month": "2017-11",
+   "region": "Centro-Oeste",
+   "orders": 438,
+   "items": 507,
+   "gmv": 77629.99,
+   "evaluable": 427,
+   "late": 62
+  },
+  {
+   "month": "2017-11",
+   "region": "Nordeste",
+   "orders": 689,
+   "items": 803,
+   "gmv": 129004.24,
+   "evaluable": 675,
+   "late": 162
+  },
+  {
+   "month": "2017-11",
+   "region": "Norte",
+   "orders": 125,
+   "items": 140,
+   "gmv": 29354.77,
+   "evaluable": 124,
+   "late": 15
+  },
+  {
+   "month": "2017-11",
+   "region": "Sudeste",
+   "orders": 5113,
+   "items": 5933,
+   "gmv": 771956.1,
+   "evaluable": 5000,
+   "late": 657
+  },
+  {
+   "month": "2017-11",
+   "region": "Sul",
+   "orders": 1086,
+   "items": 1282,
+   "gmv": 171198.67,
+   "evaluable": 1062,
+   "late": 147
+  },
+  {
+   "month": "2017-12",
+   "region": "Centro-Oeste",
+   "orders": 344,
+   "items": 385,
+   "gmv": 55955.03,
+   "evaluable": 337,
+   "late": 25
+  },
+  {
+   "month": "2017-12",
+   "region": "Nordeste",
+   "orders": 539,
+   "items": 597,
+   "gmv": 95772.43,
+   "evaluable": 530,
+   "late": 61
+  },
+  {
+   "month": "2017-12",
+   "region": "Norte",
+   "orders": 98,
+   "items": 104,
+   "gmv": 20038.68,
+   "evaluable": 98,
+   "late": 7
+  },
+  {
+   "month": "2017-12",
+   "region": "Sudeste",
+   "orders": 3907,
+   "items": 4417,
+   "gmv": 578995.08,
+   "evaluable": 3818,
+   "late": 311
+  },
+  {
+   "month": "2017-12",
+   "region": "Sul",
+   "orders": 736,
+   "items": 805,
+   "gmv": 112786.01,
+   "evaluable": 730,
+   "late": 58
+  },
+  {
+   "month": "2018-01",
+   "region": "Centro-Oeste",
+   "orders": 439,
+   "items": 501,
+   "gmv": 67602.56,
+   "evaluable": 432,
+   "late": 20
+  },
+  {
+   "month": "2018-01",
+   "region": "Nordeste",
+   "orders": 666,
+   "items": 744,
+   "gmv": 124972.01,
+   "evaluable": 637,
+   "late": 65
+  },
+  {
+   "month": "2018-01",
+   "region": "Norte",
+   "orders": 138,
+   "items": 154,
+   "gmv": 30985.25,
+   "evaluable": 135,
+   "late": 7
+  },
+  {
+   "month": "2018-01",
+   "region": "Sudeste",
+   "orders": 4916,
+   "items": 5599,
+   "gmv": 727565.2,
+   "evaluable": 4816,
+   "late": 291
+  },
+  {
+   "month": "2018-01",
+   "region": "Sul",
+   "orders": 1061,
+   "items": 1210,
+   "gmv": 156176.87,
+   "evaluable": 1049,
+   "late": 81
+  },
+  {
+   "month": "2018-02",
+   "region": "Centro-Oeste",
+   "orders": 451,
+   "items": 514,
+   "gmv": 66242.32,
+   "evaluable": 447,
+   "late": 82
+  },
+  {
+   "month": "2018-02",
+   "region": "Nordeste",
+   "orders": 616,
+   "items": 709,
+   "gmv": 113078.53,
+   "evaluable": 600,
+   "late": 142
+  },
+  {
+   "month": "2018-02",
+   "region": "Norte",
+   "orders": 110,
+   "items": 127,
+   "gmv": 20969.84,
+   "evaluable": 106,
+   "late": 22
+  },
+  {
+   "month": "2018-02",
+   "region": "Sudeste",
+   "orders": 4554,
+   "items": 5207,
+   "gmv": 640675.65,
+   "evaluable": 4450,
+   "late": 650
+  },
+  {
+   "month": "2018-02",
+   "region": "Sul",
+   "orders": 963,
+   "items": 1115,
+   "gmv": 145942.62,
+   "evaluable": 952,
+   "late": 152
+  },
+  {
+   "month": "2018-03",
+   "region": "Centro-Oeste",
+   "orders": 409,
+   "items": 475,
+   "gmv": 68071.61,
+   "evaluable": 397,
+   "late": 95
+  },
+  {
+   "month": "2018-03",
+   "region": "Nordeste",
+   "orders": 668,
+   "items": 773,
+   "gmv": 143118.23,
+   "evaluable": 639,
+   "late": 232
+  },
+  {
+   "month": "2018-03",
+   "region": "Norte",
+   "orders": 128,
+   "items": 139,
+   "gmv": 30410.95,
+   "evaluable": 120,
+   "late": 47
+  },
+  {
+   "month": "2018-03",
+   "region": "Sudeste",
+   "orders": 4940,
+   "items": 5645,
+   "gmv": 742189.65,
+   "evaluable": 4824,
+   "late": 924
+  },
+  {
+   "month": "2018-03",
+   "region": "Sul",
+   "orders": 1043,
+   "items": 1185,
+   "gmv": 171336.38,
+   "evaluable": 1023,
+   "late": 198
+  },
+  {
+   "month": "2018-04",
+   "region": "Centro-Oeste",
+   "orders": 390,
+   "items": 436,
+   "gmv": 65501.6,
+   "evaluable": 385,
+   "late": 19
+  },
+  {
+   "month": "2018-04",
+   "region": "Nordeste",
+   "orders": 627,
+   "items": 685,
+   "gmv": 129171.43,
+   "evaluable": 602,
+   "late": 135
+  },
+  {
+   "month": "2018-04",
+   "region": "Norte",
+   "orders": 118,
+   "items": 131,
+   "gmv": 27241.75,
+   "evaluable": 113,
+   "late": 25
+  },
+  {
+   "month": "2018-04",
+   "region": "Sudeste",
+   "orders": 4818,
+   "items": 5565,
+   "gmv": 747430.09,
+   "evaluable": 4727,
+   "late": 158
+  },
+  {
+   "month": "2018-04",
+   "region": "Sul",
+   "orders": 981,
+   "items": 1158,
+   "gmv": 190353.17,
+   "evaluable": 971,
+   "late": 24
+  },
+  {
+   "month": "2018-05",
+   "region": "Centro-Oeste",
+   "orders": 393,
+   "items": 451,
+   "gmv": 82998.21,
+   "evaluable": 386,
+   "late": 35
+  },
+  {
+   "month": "2018-05",
+   "region": "Nordeste",
+   "orders": 560,
+   "items": 630,
+   "gmv": 107745.88,
+   "evaluable": 551,
+   "late": 99
+  },
+  {
+   "month": "2018-05",
+   "region": "Norte",
+   "orders": 91,
+   "items": 100,
+   "gmv": 20677.22,
+   "evaluable": 91,
+   "late": 9
+  },
+  {
+   "month": "2018-05",
+   "region": "Sudeste",
+   "orders": 4920,
+   "items": 5706,
+   "gmv": 781978.87,
+   "evaluable": 4837,
+   "late": 350
+  },
+  {
+   "month": "2018-05",
+   "region": "Sul",
+   "orders": 889,
+   "items": 1038,
+   "gmv": 156381.64,
+   "evaluable": 884,
+   "late": 63
+  },
+  {
+   "month": "2018-06",
+   "region": "Centro-Oeste",
+   "orders": 362,
+   "items": 404,
+   "gmv": 64860.03,
+   "evaluable": 359,
+   "late": 4
+  },
+  {
+   "month": "2018-06",
+   "region": "Nordeste",
+   "orders": 556,
+   "items": 603,
+   "gmv": 127663.18,
+   "evaluable": 543,
+   "late": 32
+  },
+  {
+   "month": "2018-06",
+   "region": "Norte",
+   "orders": 100,
+   "items": 118,
+   "gmv": 23055.28,
+   "evaluable": 100,
+   "late": 0
+  },
+  {
+   "month": "2018-06",
+   "region": "Sudeste",
+   "orders": 4326,
+   "items": 5016,
+   "gmv": 664635.09,
+   "evaluable": 4279,
+   "late": 43
+  },
+  {
+   "month": "2018-06",
+   "region": "Sul",
+   "orders": 816,
+   "items": 937,
+   "gmv": 142463.53,
+   "evaluable": 815,
+   "late": 4
+  },
+  {
+   "month": "2018-07",
+   "region": "Centro-Oeste",
+   "orders": 377,
+   "items": 441,
+   "gmv": 77612.69,
+   "evaluable": 373,
+   "late": 15
+  },
+  {
+   "month": "2018-07",
+   "region": "Nordeste",
+   "orders": 677,
+   "items": 719,
+   "gmv": 155845.38,
+   "evaluable": 664,
+   "late": 45
+  },
+  {
+   "month": "2018-07",
+   "region": "Norte",
+   "orders": 128,
+   "items": 145,
+   "gmv": 32838.69,
+   "evaluable": 128,
+   "late": 6
+  },
+  {
+   "month": "2018-07",
+   "region": "Sudeste",
+   "orders": 4260,
+   "items": 4825,
+   "gmv": 645842.09,
+   "evaluable": 4174,
+   "late": 192
+  },
+  {
+   "month": "2018-07",
+   "region": "Sul",
+   "orders": 831,
+   "items": 962,
+   "gmv": 146589.18,
+   "evaluable": 817,
+   "late": 18
+  },
+  {
+   "month": "2018-08",
+   "region": "Centro-Oeste",
+   "orders": 337,
+   "items": 380,
+   "gmv": 57097.86,
+   "evaluable": 334,
+   "late": 26
+  },
+  {
+   "month": "2018-08",
+   "region": "Nordeste",
+   "orders": 443,
+   "items": 466,
+   "gmv": 87306.4,
+   "evaluable": 433,
+   "late": 12
+  },
+  {
+   "month": "2018-08",
+   "region": "Norte",
+   "orders": 73,
+   "items": 83,
+   "gmv": 18242.46,
+   "evaluable": 73,
+   "late": 3
+  },
+  {
+   "month": "2018-08",
+   "region": "Sudeste",
+   "orders": 4769,
+   "items": 5345,
+   "gmv": 700663.89,
+   "evaluable": 4690,
+   "late": 577
+  },
+  {
+   "month": "2018-08",
+   "region": "Sul",
+   "orders": 830,
+   "items": 974,
+   "gmv": 139997.86,
+   "evaluable": 821,
+   "late": 42
+  }
+ ],
+ "ratings": [
+  {
+   "score": 1,
+   "orders": 10704
+  },
+  {
+   "score": 2,
+   "orders": 3097
+  },
+  {
+   "score": 3,
+   "orders": 8062
+  },
+  {
+   "score": 4,
+   "orders": 19015
+  },
+  {
+   "score": 5,
+   "orders": 56731
+  }
+ ],
+ "customer_states": [
+  {
+   "state": "SP",
+   "orders": 41264,
+   "items": 47322,
+   "gmv": 5904881.86,
+   "evaluable": 40399,
+   "late": 2384
+  },
+  {
+   "state": "RJ",
+   "orders": 12713,
+   "items": 14524,
+   "gmv": 2117334.38,
+   "evaluable": 12310,
+   "late": 1664
+  },
+  {
+   "state": "MG",
+   "orders": 11504,
+   "items": 13081,
+   "gmv": 1850540.94,
+   "evaluable": 11319,
+   "late": 637
+  },
+  {
+   "state": "RS",
+   "orders": 5408,
+   "items": 6209,
+   "gmv": 881113.79,
+   "evaluable": 5327,
+   "late": 382
+  },
+  {
+   "state": "PR",
+   "orders": 4978,
+   "items": 5710,
+   "gmv": 798440.72,
+   "evaluable": 4903,
+   "late": 246
+  },
+  {
+   "state": "BA",
+   "orders": 3354,
+   "items": 3795,
+   "gmv": 610511.33,
+   "evaluable": 3253,
+   "late": 457
+  },
+  {
+   "state": "SC",
+   "orders": 3602,
+   "items": 4162,
+   "gmv": 607559.37,
+   "evaluable": 3537,
+   "late": 346
+  },
+  {
+   "state": "DF",
+   "orders": 2119,
+   "items": 2398,
+   "gmv": 352029.33,
+   "evaluable": 2074,
+   "late": 147
+  },
+  {
+   "state": "GO",
+   "orders": 1999,
+   "items": 2325,
+   "gmv": 346552.26,
+   "evaluable": 1950,
+   "late": 160
+  },
+  {
+   "state": "ES",
+   "orders": 2021,
+   "items": 2252,
+   "gmv": 323734.77,
+   "evaluable": 1992,
+   "late": 244
+  },
+  {
+   "state": "PE",
+   "orders": 1641,
+   "items": 1799,
+   "gmv": 320549.2,
+   "evaluable": 1587,
+   "late": 172
+  },
+  {
+   "state": "CE",
+   "orders": 1320,
+   "items": 1471,
+   "gmv": 273656.52,
+   "evaluable": 1273,
+   "late": 196
+  },
+  {
+   "state": "PA",
+   "orders": 966,
+   "items": 1074,
+   "gmv": 216364.02,
+   "evaluable": 942,
+   "late": 117
+  },
+  {
+   "state": "MT",
+   "orders": 901,
+   "items": 1052,
+   "gmv": 185666.33,
+   "evaluable": 885,
+   "late": 60
+  },
+  {
+   "state": "MA",
+   "orders": 736,
+   "items": 815,
+   "gmv": 150173.14,
+   "evaluable": 713,
+   "late": 140
+  },
+  {
+   "state": "PB",
+   "orders": 531,
+   "items": 601,
+   "gmv": 140913.07,
+   "evaluable": 516,
+   "late": 57
+  },
+  {
+   "state": "MS",
+   "orders": 709,
+   "items": 819,
+   "gmv": 135956.67,
+   "evaluable": 701,
+   "late": 81
+  },
+  {
+   "state": "PI",
+   "orders": 492,
+   "items": 541,
+   "gmv": 107886.19,
+   "evaluable": 475,
+   "late": 76
+  },
+  {
+   "state": "RN",
+   "orders": 478,
+   "items": 524,
+   "gmv": 101013.74,
+   "evaluable": 470,
+   "late": 51
+  },
+  {
+   "state": "AL",
+   "orders": 409,
+   "items": 442,
+   "gmv": 96099.5,
+   "evaluable": 396,
+   "late": 95
+  },
+  {
+   "state": "SE",
+   "orders": 342,
+   "items": 382,
+   "gmv": 72686.4,
+   "evaluable": 332,
+   "late": 51
+  },
+  {
+   "state": "TO",
+   "orders": 279,
+   "items": 315,
+   "gmv": 61354.42,
+   "evaluable": 274,
+   "late": 35
+  },
+  {
+   "state": "RO",
+   "orders": 247,
+   "items": 278,
+   "gmv": 57558.02,
+   "evaluable": 243,
+   "late": 7
+  },
+  {
+   "state": "AM",
+   "orders": 147,
+   "items": 165,
+   "gmv": 27835.73,
+   "evaluable": 145,
+   "late": 6
+  },
+  {
+   "state": "AC",
+   "orders": 81,
+   "items": 92,
+   "gmv": 19669.7,
+   "evaluable": 80,
+   "late": 3
+  },
+  {
+   "state": "AP",
+   "orders": 68,
+   "items": 82,
+   "gmv": 16262.8,
+   "evaluable": 67,
+   "late": 3
+  },
+  {
+   "state": "RR",
+   "orders": 44,
+   "items": 49,
+   "gmv": 9859.37,
+   "evaluable": 40,
+   "late": 5
+  }
+ ],
+ "categories": [
+  {
+   "category": "health_beauty",
+   "orders": 8791,
+   "items": 9619,
+   "gmv": 1435611.23,
+   "label_pt": "beleza_saude"
+  },
+  {
+   "category": "watches_gifts",
+   "orders": 5619,
+   "items": 5986,
+   "gmv": 1302073.57,
+   "label_pt": "relogios_presentes"
+  },
+  {
+   "category": "bed_bath_table",
+   "orders": 9412,
+   "items": 11107,
+   "gmv": 1241075.14,
+   "label_pt": "cama_mesa_banho"
+  },
+  {
+   "category": "sports_leisure",
+   "orders": 7701,
+   "items": 8622,
+   "gmv": 1152729.37,
+   "label_pt": "esporte_lazer"
+  },
+  {
+   "category": "computers_accessories",
+   "orders": 6671,
+   "items": 7806,
+   "gmv": 1057532.31,
+   "label_pt": "informatica_acessorios"
+  },
+  {
+   "category": "furniture_decor",
+   "orders": 6397,
+   "items": 8265,
+   "gmv": 895323.28,
+   "label_pt": "moveis_decoracao"
+  },
+  {
+   "category": "housewares",
+   "orders": 5875,
+   "items": 6952,
+   "gmv": 776855.23,
+   "label_pt": "utilidades_domesticas"
+  },
+  {
+   "category": "cool_stuff",
+   "orders": 3624,
+   "items": 3788,
+   "gmv": 718002.84,
+   "label_pt": "cool_stuff"
+  },
+  {
+   "category": "auto",
+   "orders": 3886,
+   "items": 4223,
+   "gmv": 683126.76,
+   "label_pt": "automotivo"
+  },
+  {
+   "category": "garden_tools",
+   "orders": 3513,
+   "items": 4342,
+   "gmv": 582754.02,
+   "label_pt": "ferramentas_jardim"
+  },
+  {
+   "category": "toys",
+   "orders": 3861,
+   "items": 4090,
+   "gmv": 556386.47,
+   "label_pt": "brinquedos"
+  },
+  {
+   "category": "baby",
+   "orders": 2874,
+   "items": 3051,
+   "gmv": 478298.92,
+   "label_pt": "bebes"
+  },
+  {
+   "category": "perfumery",
+   "orders": 3132,
+   "items": 3386,
+   "gmv": 447114.87,
+   "label_pt": "perfumaria"
+  },
+  {
+   "category": "telephony",
+   "orders": 4189,
+   "items": 4534,
+   "gmv": 394174.28,
+   "label_pt": "telefonia"
+  },
+  {
+   "category": "office_furniture",
+   "orders": 1267,
+   "items": 1685,
+   "gmv": 340945.1,
+   "label_pt": "moveis_escritorio"
+  },
+  {
+   "category": "stationery",
+   "orders": 2311,
+   "items": 2517,
+   "gmv": 277741.71,
+   "label_pt": "papelaria"
+  },
+  {
+   "category": "pet_shop",
+   "orders": 1706,
+   "items": 1943,
+   "gmv": 253100.79,
+   "label_pt": "pet_shop"
+  },
+  {
+   "category": "computers",
+   "orders": 181,
+   "items": 203,
+   "gmv": 232799.43,
+   "label_pt": "pcs"
+  },
+  {
+   "category": "unknown",
+   "orders": 1471,
+   "items": 1625,
+   "gmv": 213566.98,
+   "label_pt": "sem categoria"
+  },
+  {
+   "category": "musical_instruments",
+   "orders": 628,
+   "items": 680,
+   "gmv": 210137.37,
+   "label_pt": "instrumentos_musicais"
+  },
+  {
+   "category": "small_appliances",
+   "orders": 630,
+   "items": 679,
+   "gmv": 206668.83,
+   "label_pt": "eletroportateis"
+  },
+  {
+   "category": "electronics",
+   "orders": 2548,
+   "items": 2765,
+   "gmv": 205477.49,
+   "label_pt": "eletronicos"
+  },
+  {
+   "category": "fashion_bags_accessories",
+   "orders": 1855,
+   "items": 2021,
+   "gmv": 183597.43,
+   "label_pt": "fashion_bolsas_e_acessorios"
+  },
+  {
+   "category": "consoles_games",
+   "orders": 1052,
+   "items": 1127,
+   "gmv": 173203.82,
+   "label_pt": "consoles_games"
+  },
+  {
+   "category": "luggage_accessories",
+   "orders": 1034,
+   "items": 1092,
+   "gmv": 170875.21,
+   "label_pt": "malas_acessorios"
+  },
+  {
+   "category": "construction_tools_construction",
+   "orders": 748,
+   "items": 929,
+   "gmv": 165328.0,
+   "label_pt": "construcao_ferramentas_construcao"
+  },
+  {
+   "category": "home_appliances_2",
+   "orders": 234,
+   "items": 238,
+   "gmv": 123917.92,
+   "label_pt": "eletrodomesticos_2"
+  },
+  {
+   "category": "home_construction",
+   "orders": 490,
+   "items": 604,
+   "gmv": 96920.36,
+   "label_pt": "casa_construcao"
+  },
+  {
+   "category": "home_appliances",
+   "orders": 764,
+   "items": 771,
+   "gmv": 94990.43,
+   "label_pt": "eletrodomesticos"
+  },
+  {
+   "category": "furniture_living_room",
+   "orders": 422,
+   "items": 503,
+   "gmv": 86884.73,
+   "label_pt": "moveis_sala"
+  },
+  {
+   "category": "agro_industry_and_commerce",
+   "orders": 182,
+   "items": 212,
+   "gmv": 78374.07,
+   "label_pt": "agro_industria_e_comercio"
+  },
+  {
+   "category": "home_confort",
+   "orders": 397,
+   "items": 434,
+   "gmv": 67073.27,
+   "label_pt": "casa_conforto"
+  },
+  {
+   "category": "fixed_telephony",
+   "orders": 212,
+   "items": 259,
+   "gmv": 63446.36,
+   "label_pt": "telefonia_fixa"
+  },
+  {
+   "category": "air_conditioning",
+   "orders": 248,
+   "items": 287,
+   "gmv": 59869.28,
+   "label_pt": "climatizacao"
+  },
+  {
+   "category": "kitchen_dining_laundry_garden_furniture",
+   "orders": 247,
+   "items": 280,
+   "gmv": 58161.34,
+   "label_pt": "moveis_cozinha_area_de_servico_jantar_e_jardim"
+  },
+  {
+   "category": "audio",
+   "orders": 348,
+   "items": 362,
+   "gmv": 56215.91,
+   "label_pt": "audio"
+  },
+  {
+   "category": "books_general_interest",
+   "orders": 511,
+   "items": 552,
+   "gmv": 55907.86,
+   "label_pt": "livros_interesse_geral"
+  },
+  {
+   "category": "small_appliances_home_oven_and_coffee",
+   "orders": 75,
+   "items": 76,
+   "gmv": 50193.57,
+   "label_pt": "portateis_casa_forno_e_cafe"
+  },
+  {
+   "category": "construction_tools_lights",
+   "orders": 244,
+   "items": 304,
+   "gmv": 48663.8,
+   "label_pt": "construcao_ferramentas_iluminacao"
+  },
+  {
+   "category": "industry_commerce_and_business",
+   "orders": 232,
+   "items": 264,
+   "gmv": 47120.73,
+   "label_pt": "industria_comercio_e_negocios"
+  },
+  {
+   "category": "construction_tools_safety",
+   "orders": 167,
+   "items": 194,
+   "gmv": 44463.62,
+   "label_pt": "construcao_ferramentas_seguranca"
+  },
+  {
+   "category": "food",
+   "orders": 449,
+   "items": 509,
+   "gmv": 36568.21,
+   "label_pt": "alimentos"
+  },
+  {
+   "category": "market_place",
+   "orders": 273,
+   "items": 298,
+   "gmv": 32255.35,
+   "label_pt": "market_place"
+  },
+  {
+   "category": "costruction_tools_garden",
+   "orders": 194,
+   "items": 238,
+   "gmv": 31027.29,
+   "label_pt": "construcao_ferramentas_jardim"
+  },
+  {
+   "category": "fashion_shoes",
+   "orders": 239,
+   "items": 261,
+   "gmv": 28440.69,
+   "label_pt": "fashion_calcados"
+  },
+  {
+   "category": "art",
+   "orders": 202,
+   "items": 209,
+   "gmv": 28247.81,
+   "label_pt": "artes"
+  },
+  {
+   "category": "drinks",
+   "orders": 297,
+   "items": 379,
+   "gmv": 28169.95,
+   "label_pt": "bebidas"
+  },
+  {
+   "category": "signaling_and_security",
+   "orders": 140,
+   "items": 199,
+   "gmv": 28017.05,
+   "label_pt": "sinalizacao_e_seguranca"
+  },
+  {
+   "category": "furniture_bedroom",
+   "orders": 95,
+   "items": 109,
+   "gmv": 24661.01,
+   "label_pt": "moveis_quarto"
+  },
+  {
+   "category": "books_technical",
+   "orders": 259,
+   "items": 266,
+   "gmv": 23079.28,
+   "label_pt": "livros_tecnicos"
+  },
+  {
+   "category": "food_drink",
+   "orders": 227,
+   "items": 278,
+   "gmv": 19687.47,
+   "label_pt": "alimentos_bebidas"
+  },
+  {
+   "category": "costruction_tools_tools",
+   "orders": 97,
+   "items": 103,
+   "gmv": 17934.17,
+   "label_pt": "construcao_ferramentas_ferramentas"
+  },
+  {
+   "category": "fashion_male_clothing",
+   "orders": 111,
+   "items": 131,
+   "gmv": 12914.37,
+   "label_pt": "fashion_roupa_masculina"
+  },
+  {
+   "category": "christmas_supplies",
+   "orders": 128,
+   "items": 153,
+   "gmv": 12030.12,
+   "label_pt": "artigos_de_natal"
+  },
+  {
+   "category": "fashion_underwear_beach",
+   "orders": 121,
+   "items": 131,
+   "gmv": 11457.74,
+   "label_pt": "fashion_underwear_e_moda_praia"
+  },
+  {
+   "category": "tablets_printing_image",
+   "orders": 79,
+   "items": 83,
+   "gmv": 8754.61,
+   "label_pt": "tablets_impressao_imagem"
+  },
+  {
+   "category": "cine_photo",
+   "orders": 65,
+   "items": 72,
+   "gmv": 8189.66,
+   "label_pt": "cine_foto"
+  },
+  {
+   "category": "dvds_blu_ray",
+   "orders": 59,
+   "items": 64,
+   "gmv": 7288.13,
+   "label_pt": "dvds_blu_ray"
+  },
+  {
+   "category": "music",
+   "orders": 38,
+   "items": 38,
+   "gmv": 6724.86,
+   "label_pt": "musica"
+  },
+  {
+   "category": "furniture_mattress_and_upholstery",
+   "orders": 38,
+   "items": 38,
+   "gmv": 5998.54,
+   "label_pt": "moveis_colchao_e_estofado"
+  },
+  {
+   "category": "books_imported",
+   "orders": 53,
+   "items": 60,
+   "gmv": 5409.7,
+   "label_pt": "livros_importados"
+  },
+  {
+   "category": "party_supplies",
+   "orders": 39,
+   "items": 43,
+   "gmv": 5313.15,
+   "label_pt": "artigos_de_festas"
+  },
+  {
+   "category": "fashio_female_clothing",
+   "orders": 38,
+   "items": 47,
+   "gmv": 3355.76,
+   "label_pt": "fashion_roupa_feminina"
+  },
+  {
+   "category": "fashion_sport",
+   "orders": 27,
+   "items": 30,
+   "gmv": 2697.64,
+   "label_pt": "fashion_esporte"
+  },
+  {
+   "category": "la_cuisine",
+   "orders": 13,
+   "items": 14,
+   "gmv": 2388.54,
+   "label_pt": "la_cuisine"
+  },
+  {
+   "category": "arts_and_craftmanship",
+   "orders": 23,
+   "items": 24,
+   "gmv": 2184.14,
+   "label_pt": "artes_e_artesanato"
+  },
+  {
+   "category": "diapers_and_hygiene",
+   "orders": 26,
+   "items": 38,
+   "gmv": 1990.28,
+   "label_pt": "fraldas_higiene"
+  },
+  {
+   "category": "flowers",
+   "orders": 29,
+   "items": 33,
+   "gmv": 1598.91,
+   "label_pt": "flores"
+  },
+  {
+   "category": "home_comfort_2",
+   "orders": 24,
+   "items": 30,
+   "gmv": 1170.58,
+   "label_pt": "casa_conforto_2"
+  },
+  {
+   "category": "other",
+   "orders": 10,
+   "items": 10,
+   "gmv": 989.87,
+   "label_pt": "outras"
+  },
+  {
+   "category": "cds_dvds_musicals",
+   "orders": 12,
+   "items": 14,
+   "gmv": 954.99,
+   "label_pt": "cds_dvds_musicais"
+  }
+ ],
+ "seller_tiers": [
+  {
+   "tier": "long_tail",
+   "sellers": 2373,
+   "orders": 14869,
+   "evaluable": 14204,
+   "late": 1174,
+   "gmv": 3253669.03
+  },
+  {
+   "tier": "scaled",
+   "sellers": 485,
+   "orders": 24972,
+   "evaluable": 24493,
+   "late": 1945,
+   "gmv": 4298465.2
+  },
+  {
+   "tier": "core",
+   "sellers": 184,
+   "orders": 35385,
+   "evaluable": 34751,
+   "late": 2734,
+   "gmv": 5111601.53
+  },
+  {
+   "tier": "strategic",
+   "sellers": 26,
+   "orders": 24467,
+   "evaluable": 24093,
+   "late": 1987,
+   "gmv": 3122467.81
+  }
+ ],
+ "seller_states": [
+  {
+   "state": "SP",
+   "sellers": 1833,
+   "gmv": 10204864.75
+  },
+  {
+   "state": "PR",
+   "sellers": 347,
+   "gmv": 1450891.85
+  },
+  {
+   "state": "MG",
+   "sellers": 243,
+   "gmv": 1221017.66
+  },
+  {
+   "state": "RJ",
+   "sellers": 169,
+   "gmv": 928576.92
+  },
+  {
+   "state": "SC",
+   "sellers": 189,
+   "gmv": 736604.23
+  },
+  {
+   "state": "RS",
+   "sellers": 126,
+   "gmv": 434135.06
+  },
+  {
+   "state": "BA",
+   "sellers": 19,
+   "gmv": 305085.39
+  },
+  {
+   "state": "other",
+   "sellers": 37,
+   "gmv": 226202.6
+  },
+  {
+   "state": "DF",
+   "sellers": 30,
+   "gmv": 115614.67
+  },
+  {
+   "state": "GO",
+   "sellers": 40,
+   "gmv": 78964.71
+  },
+  {
+   "state": "ES",
+   "sellers": 23,
+   "gmv": 59735.49
+  },
+  {
+   "state": "CE",
+   "sellers": 12,
+   "gmv": 24510.24
+  }
+ ],
+ "seller_deciles": [
+  {
+   "decile": 1,
+   "sellers": 307,
+   "gmv": 10518217.32
+  },
+  {
+   "decile": 2,
+   "sellers": 307,
+   "gmv": 2425575.53
+  },
+  {
+   "decile": 3,
+   "sellers": 306,
+   "gmv": 1228228.08
+  },
+  {
+   "decile": 4,
+   "sellers": 307,
+   "gmv": 665376.29
+  },
+  {
+   "decile": 5,
+   "sellers": 307,
+   "gmv": 397131.95
+  },
+  {
+   "decile": 6,
+   "sellers": 307,
+   "gmv": 249687.91
+  },
+  {
+   "decile": 7,
+   "sellers": 307,
+   "gmv": 148673.96
+  },
+  {
+   "decile": 8,
+   "sellers": 306,
+   "gmv": 85162.64
+  },
+  {
+   "decile": 9,
+   "sellers": 307,
+   "gmv": 47921.7
+  },
+  {
+   "decile": 10,
+   "sellers": 307,
+   "gmv": 20228.19
+  }
+ ],
+ "repurchase": [
+  {
+   "quarter": "2017Q1",
+   "customers": 5054,
+   "within_90": 57,
+   "within_180": 88,
+   "within_365": 148
+  },
+  {
+   "quarter": "2017Q2",
+   "customers": 9013,
+   "within_90": 131,
+   "within_180": 205,
+   "within_365": 324
+  },
+  {
+   "quarter": "2017Q3",
+   "customers": 12082,
+   "within_90": 188,
+   "within_180": 288,
+   "within_365": null
+  },
+  {
+   "quarter": "2017Q4",
+   "customers": 17071,
+   "within_90": 208,
+   "within_180": 303,
+   "within_365": null
+  },
+  {
+   "quarter": "2018Q1",
+   "customers": 20352,
+   "within_90": 247,
+   "within_180": null,
+   "within_365": null
+  },
+  {
+   "quarter": "2018Q2",
+   "customers": 19247,
+   "within_90": null,
+   "within_180": null,
+   "within_365": null
+  },
+  {
+   "quarter": "2018Q3",
+   "customers": 12292,
+   "within_90": null,
+   "within_180": null,
+   "within_365": null
+  }
+ ]
+}

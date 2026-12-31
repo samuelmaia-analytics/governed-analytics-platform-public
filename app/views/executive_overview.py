@@ -18,6 +18,7 @@ from src.cloud_reference import summarize_cost_controls
 from src.config import PUBLISHED_MONITORING_DIR
 from src.data_lake_layers import summarize_layer_status
 from src.governance_types import DataQualityResult, PrivacyRiskResult
+from src.olist_totals import load_totals
 from src.public_mode import is_public_visitor_mode
 from src.publication_gate import OperationalPublicationGateDecision
 
@@ -142,7 +143,14 @@ def render_executive_hero(locale: Locale, *, public_mode: bool) -> None:
     is_en = locale == LOCALE_EN_US
     label = "Independent portfolio" if is_en else "Portfólio independente"
     if public_mode:
-        label += " · Synthetic data" if is_en else " · Dados sintéticos"
+        if load_totals() is None:
+            label += " · Synthetic data" if is_en else " · Dados sintéticos"
+        else:
+            label += (
+                " · Real Olist totals and a synthetic sample"
+                if is_en
+                else " · Totais reais do Olist e amostra sintética"
+            )
     lead = (
         "Marketplace performance with auditable data."
         if is_en
@@ -152,7 +160,7 @@ def render_executive_hero(locale: Locale, *, public_mode: bool) -> None:
         "Explore revenue, seller performance and customer retention. "
         "Use the governance views to verify the checks behind the numbers."
         if is_en
-        else "Explore receita, desempenho de sellers e retenção de clientes. "
+        else "Explore receita, desempenho de vendedores e retenção de clientes. "
         "Confira na governança as validações que sustentam os indicadores."
     )
     st.markdown(
@@ -297,9 +305,9 @@ def render_executive_overview(
         max_columns=3,
     )
     st.caption(
-        "Session diagnostics for the loaded input. The quality score deducts 10 points per failed check."
+        "Diagnostics for the loaded sample. The quality score deducts 10 points per failed check."
         if is_en
-        else "Diagnósticos do dataset carregado. O score de qualidade desconta 10 pontos por validação reprovada."
+        else "Diagnósticos da amostra carregada. O score de qualidade desconta 10 pontos por validação reprovada."
     )
 
     if public_mode and public_gate is not None:

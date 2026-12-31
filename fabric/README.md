@@ -9,15 +9,11 @@ Run on Fabric on 2026-12-30: the 6 checks passed. The record is in
 
 ## Before you start
 
-This edition does not ship the approved totals file, `data/public/olist_totals_v1.json`.
-Without it, the scripts stop with "The Olist totals are not authorized for this use".
-Build the analytical table with the Olist files, run `scripts/build_olist_totals.py`,
-review the result and add its SHA-256 to `config/public_distribution_authorizations.json`
-in your copy, with the purpose `olist_totals_dashboard`.
-
-With the original Kaggle files, the SHA-256 is the one in `APPROVED_SHA256` in the notebook,
-and nothing else is needed. If yours is different, find out why before you approve it, and
-then write it in `APPROVED_SHA256`, or the notebook stops before loading anything.
+The approved totals file, `data/public/olist_totals_v1.json`, is in this repository, and
+its SHA-256 is the one in `APPROVED_SHA256` in the notebook. The scripts stop with "The Olist
+totals are not authorized for this use" if its content changes or its approval is revoked.
+If you build it again with `scripts/build_olist_totals.py` and the SHA-256 is different, find
+out why before you approve it, or the notebook stops before loading anything.
 
 ## Account and cost
 
