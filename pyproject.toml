@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-snowflake = ["snowflake-connector-python>=4.8.1,<5"]
+snowflake = ["snowflake-connector-python>=4.8.1,<6"]
 dev = [
     "pytest>=9,<10",
     "pytest-cov>=7,<8",
