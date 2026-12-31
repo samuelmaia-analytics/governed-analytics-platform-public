@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -373,3 +375,81 @@ def test_page_source_adds_no_external_or_persistent_operations() -> None:
     assert "dbt" in source  # limitation copy only; no dbt integration is imported
     assert "import dbt" not in source
     assert "from dbt" not in source
+
+
+@pytest.mark.parametrize("locale", ["pt-BR", "en-US"])
+def test_public_page_checks_each_example_without_connecting(
+    monkeypatch: pytest.MonkeyPatch, locale: str
+) -> None:
+    from streamlit.testing.v1 import AppTest
+
+    import src.snowflake_connector as connector
+    from app.components.snowflake_demo import EXAMPLES
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("the public page must not connect")
+
+    def render(locale: str) -> None:
+        from app.views.public_integrations import render_public_snowflake
+
+        render_public_snowflake(locale)
+
+    monkeypatch.setattr(connector.SnowflakeConnector, "connect", refuse)
+    app = AppTest.from_function(render, args=(locale,)).run()
+    accepted = []
+    for index in range(len(EXAMPLES)):
+        app.selectbox[0].select_index(index).run()
+        assert not app.exception
+        assert app.text_area[0].value == EXAMPLES[index][2]
+        assert len(app.success) + len(app.error) == 1
+        accepted.append(len(app.success) == 1)
+    assert accepted == [True, False, False, False, True]
+    app.text_area[0].set_value("TRUNCATE TABLE fact_orders").run()
+    assert len(app.error) == 1
+    app.text_area[0].set_value("").run()
+    assert not app.exception
+    assert len(app.error) == 1
+
+
+def test_recorded_run_matches_the_evidence() -> None:
+    from app.components import snowflake_run as run
+
+    path = Path(page.__file__).resolve().parents[2] / "sql/snowflake/evidence/olist_evidence.json"
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    assert datetime.fromisoformat(evidence["recorded_at"]) == run.RECORDED_AT
+    assert [(item["check"], item["duration_ms"]) for item in evidence["checks"]] == [
+        (item.name, item.duration_ms) for item in run.CHECKS
+    ]
+    assert all(item["passed"] for item in evidence["checks"])
+    details = [item["detail"] for item in evidence["checks"]]
+    assert details[1] == ", ".join(f"{table} {rows}" for table, rows in run.ROWS.items())
+    assert details[3] == "112650 kept, 0 in Quarantine"
+    assert [int(detail.split()[0]) for detail in details[4:6]] == list(run.GROUPS.values())
+    # The evidence must not identify the account, the user or the key.
+    text = path.read_text(encoding="utf-8").lower()
+    assert not any(word in text for word in ("snowflakecomputing", "gap_trial", "begin", "@"))
+
+
+@pytest.mark.parametrize(
+    ("locale", "expected"),
+    [
+        ("pt-BR", ["311.532", "635 de 635", "15,2 s", "0,07 de 2"]),
+        ("en-US", ["311,532", "635 of 635", "15.2 s", "0.07 of 2"]),
+    ],
+)
+def test_public_page_shows_the_recorded_run(
+    monkeypatch: pytest.MonkeyPatch, locale: str, expected: list[str]
+) -> None:
+    from streamlit.testing.v1 import AppTest
+
+    def render(locale: str) -> None:
+        from app.views.public_integrations import render_public_snowflake
+
+        render_public_snowflake(locale)
+
+    app = AppTest.from_function(render, args=(locale,)).run()
+    assert not app.exception
+    assert [metric.value for metric in app.metric] == expected
+    rendered = " ".join(item.value for item in (*app.markdown, *app.caption))
+    assert "17:41" in rendered and "CC BY-NC-SA 4.0" in rendered
+    assert ("no production use" if locale == "en-US" else "não há uso em produção") in rendered

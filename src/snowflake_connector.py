@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import pandas as pd
@@ -12,33 +12,39 @@ import pandas as pd
 class SnowflakeConfig:
     account: str
     user: str
-    password: str
+    password: str = field(repr=False)
     warehouse: str
     database: str
     schema: str
     role: str = "PUBLIC"
+    # Snowflake no longer accepts passwords for service users. The key replaces it.
+    private_key_file: str = ""
+    private_key_passphrase: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls) -> "SnowflakeConfig":
         required = (
             "SNOWFLAKE_ACCOUNT",
             "SNOWFLAKE_USER",
-            "SNOWFLAKE_PASSWORD",
             "SNOWFLAKE_WAREHOUSE",
             "SNOWFLAKE_DATABASE",
             "SNOWFLAKE_SCHEMA",
         )
         missing = [k for k in required if not os.getenv(k)]
+        if not (os.getenv("SNOWFLAKE_PRIVATE_KEY_FILE") or os.getenv("SNOWFLAKE_PASSWORD")):
+            missing.append("SNOWFLAKE_PRIVATE_KEY_FILE or SNOWFLAKE_PASSWORD")
         if missing:
             raise EnvironmentError(f"Missing Snowflake env vars: {', '.join(missing)}")
         return cls(
             account=os.environ["SNOWFLAKE_ACCOUNT"],
             user=os.environ["SNOWFLAKE_USER"],
-            password=os.environ["SNOWFLAKE_PASSWORD"],
+            password=os.getenv("SNOWFLAKE_PASSWORD", ""),
             warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
             database=os.environ["SNOWFLAKE_DATABASE"],
             schema=os.environ["SNOWFLAKE_SCHEMA"],
             role=os.getenv("SNOWFLAKE_ROLE", "PUBLIC"),
+            private_key_file=os.getenv("SNOWFLAKE_PRIVATE_KEY_FILE", ""),
+            private_key_passphrase=os.getenv("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", ""),
         )
 
 
@@ -110,14 +116,22 @@ class SnowflakeConnector:
     def connect(self) -> None:
         import snowflake.connector  # lazy import — optional dependency
 
+        credentials: dict[str, str | None] = (
+            {
+                "private_key_file": self._config.private_key_file,
+                "private_key_file_pwd": self._config.private_key_passphrase or None,
+            }
+            if self._config.private_key_file
+            else {"password": self._config.password}
+        )
         self._conn = snowflake.connector.connect(
             account=self._config.account,
             user=self._config.user,
-            password=self._config.password,
             warehouse=self._config.warehouse,
             database=self._config.database,
             schema=self._config.schema,
             role=self._config.role,
+            **credentials,
         )
 
     def close(self) -> None:
@@ -138,7 +152,15 @@ class SnowflakeConnector:
         cursor = self._conn.cursor()
         try:
             cursor.execute(sql)
-            return cursor.fetch_pandas_all()
+            try:
+                return cursor.fetch_pandas_all()
+            except Exception as exc:
+                # Connector 4.x does not return SHOW and DESCRIBE results as pandas.
+                # The name is compared because the package is optional.
+                if type(exc).__name__ != "NotSupportedError":
+                    raise
+                columns = [column[0] for column in cursor.description]
+                return pd.DataFrame(cursor.fetchall(), columns=columns)
         finally:
             cursor.close()
 

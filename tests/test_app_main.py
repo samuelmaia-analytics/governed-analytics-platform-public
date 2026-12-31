@@ -262,7 +262,7 @@ def test_main_builds_navigation_and_runs_selected_page(monkeypatch) -> None:
 
     main_module.main()
 
-    assert calls.count("page") == 16
+    assert calls.count("page") == 17
     expected_routes = {
         "Visão geral": "executive-overview",
         "Sobre o projeto": "about-gap",
@@ -280,6 +280,7 @@ def test_main_builds_navigation_and_runs_selected_page(monkeypatch) -> None:
         "GenAI Insights": "genai-insights",
         "Assistente RAG": "governance-assistant",
         "Snowflake Explorer": "snowflake-explorer",
+        "Microsoft Fabric": "microsoft-fabric",
     }
     registered_routes = {page.title: page.url_path for page in registered_pages}
     assert len(registered_pages) == len(expected_routes)
@@ -304,6 +305,7 @@ def test_main_builds_navigation_and_runs_selected_page(monkeypatch) -> None:
         "GenAI Insights",
         "Assistente RAG",
         "Snowflake Explorer",
+        "Microsoft Fabric",
         "Sobre o projeto",
     ]
     technical_page = next(

@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from app.components.n8n_executions import render_recorded_executions
+from app.components.snowflake_demo import render_snowflake_demo
 from app.components.ui import PUBLIC_REPOSITORY
 from app.i18n import LOCALE_EN_US, Locale
 
@@ -90,27 +91,4 @@ def _render_reference_template(is_en: bool) -> None:
 def render_public_snowflake(locale: Locale) -> None:
     is_en = locale == LOCALE_EN_US
     st.title("Snowflake Integration" if is_en else "Integração Snowflake")
-    st.write(
-        "An on-demand connector and explorer inspect metadata and query existing tables in a configured Snowflake environment."
-        if is_en
-        else "O projeto implementa um conector e um explorador sob demanda para consultar metadados e tabelas existentes em um ambiente Snowflake configurado."
-    )
-    st.subheader("Integration boundary" if is_en else "Limites da integração")
-    st.markdown(
-        """
-- **Origin and destination** — Snowflake tables supply query results to the controlled explorer.
-- **Transformations and quality** — The GAP pipeline prepares Bronze, Silver and Gold and evaluates contracts separately. Explorer queries do not materialize these layers or replace quality checks.
-- **Access** — Account, role, warehouse and authentication come from the controlled environment. Data access follows that role.
-"""
-        if is_en
-        else """
-- **Origem e destino** — tabelas existentes no Snowflake fornecem resultados ao explorador controlado.
-- **Transformações e qualidade** — o pipeline do GAP prepara Bronze, Silver e Gold e avalia contratos separadamente. Consultas do explorador não materializam essas camadas nem substituem os checks.
-- **Acesso** — conta, role, warehouse e autenticação vêm do ambiente controlado. O acesso aos dados segue as permissões da role.
-"""
-    )
-    st.info(
-        "Connections and queries are unavailable in the public profile."
-        if is_en
-        else "Conexões e consultas estão indisponíveis no perfil público."
-    )
+    render_snowflake_demo(is_en)

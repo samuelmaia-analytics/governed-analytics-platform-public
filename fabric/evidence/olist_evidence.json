@@ -1,0 +1,44 @@
+{
+  "recorded_at": "2026-12-30T22:54:34+00:00",
+  "source": "Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0)",
+  "totals_sha256": "6e26d95b74d36b105967182032c18d7800e93ad58f029a543ccaf22f0f3020f2",
+  "power_bi_checked": true,
+  "checks": [
+    {
+      "check": "Loaded rows match the files",
+      "passed": true,
+      "detail": "orders 99441, order_items 112650, customers 99441",
+      "duration_ms": 64424
+    },
+    {
+      "check": "Rules and totals ran in Fabric",
+      "passed": true,
+      "detail": "7 tables",
+      "duration_ms": 52757
+    },
+    {
+      "check": "Every item is in the result or in the Quarantine",
+      "passed": true,
+      "detail": "112650 kept, 0 in Quarantine",
+      "duration_ms": 1049
+    },
+    {
+      "check": "Every value of monthly_region matches the approved totals",
+      "passed": true,
+      "detail": "100 rows",
+      "duration_ms": 550
+    },
+    {
+      "check": "Every value of customer_state matches the approved totals",
+      "passed": true,
+      "detail": "27 rows",
+      "duration_ms": 501
+    },
+    {
+      "check": "Power BI measures match the approved totals",
+      "passed": true,
+      "detail": "Total orders, Total GMV, Late rate",
+      "duration_ms": 16712
+    }
+  ]
+}

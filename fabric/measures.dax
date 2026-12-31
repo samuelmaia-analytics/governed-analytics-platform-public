@@ -1,0 +1,10 @@
+// Measures of the GAP semantic model, on the monthly_region table.
+// Same definitions as the dashboard. In Power BI, create one measure for each.
+
+Total orders = SUM ( monthly_region[orders] )
+
+// Price plus freight.
+Total GMV = SUM ( monthly_region[gmv] )
+
+// Orders with a known delivery result only. Blank when there are none, never zero.
+Late rate = DIVIDE ( SUM ( monthly_region[late] ), SUM ( monthly_region[evaluable] ) )
