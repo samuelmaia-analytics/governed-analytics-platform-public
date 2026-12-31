@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -244,3 +245,21 @@ def test_saved_payload_marks_values_without_support(tmp_path: Path) -> None:
     genai.write_jsonl([item], path)
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved["needs_review"] == {"security_features": ["RFID"]}
+
+
+def test_numeric_ids_are_listed_for_review(tmp_path: Path, monkeypatch, capsys) -> None:
+    source = tmp_path / "products.csv"
+    source.write_text(
+        "source_id,title,product_description\n101,Capa,Costura simples\n", encoding="utf-8"
+    )
+    answer = {**_valid_features(), "security_features": ["bloqueio RFID"]}
+    monkeypatch.setattr(genai, "call_openai", lambda *_a, **_k: answer)
+    csv_path, jsonl_path = tmp_path / "out.csv", tmp_path / "out.jsonl"
+    monkeypatch.setattr(
+        sys, "argv",
+        ["genai", "--input", str(source), "--output-csv", str(csv_path),
+         "--output-jsonl", str(jsonl_path), "--mode", "openai"],
+    )
+    genai.main()
+    assert "para revisão: 101" in capsys.readouterr().out
+    assert json.loads(jsonl_path.read_text(encoding="utf-8"))["source_id"] == 101

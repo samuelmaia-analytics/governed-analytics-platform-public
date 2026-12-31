@@ -314,7 +314,7 @@ def main() -> None:
 
     print(f"Features geradas com sucesso: {args.output_csv}")
     print(f"Payload JSONL salvo em: {args.output_jsonl}")
-    pending = [item.source_id for item in results if values_to_review(item)]
+    pending = [str(item.source_id) for item in results if values_to_review(item)]
     if pending:
         print(f"Atributos sem apoio no texto, para revisão: {', '.join(pending)}")
 
