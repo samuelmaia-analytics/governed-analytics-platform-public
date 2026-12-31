@@ -144,8 +144,9 @@ def _build_executive_table(quality_table: pd.DataFrame) -> pd.DataFrame:
     return display_table.rename(columns=_EXECUTIVE_COLUMN_LABELS)
 
 
-def _format_integer(value: int) -> str:
-    return f"{value:,}".replace(",", ".")
+def _format_integer(value: int, *, is_en: bool = False) -> str:
+    formatted = f"{value:,}"
+    return formatted if is_en else formatted.replace(",", ".")
 
 
 def render_data_quality(
@@ -205,19 +206,19 @@ def render_data_quality(
 
     col1, col2, col3, col4 = st.columns(4)
     with col1:
-        st.metric("Total checks" if is_en else "Total de validações", _format_integer(total_checks))
+        st.metric("Total checks" if is_en else "Total de validações", _format_integer(total_checks, is_en=is_en))
     with col2:
-        st.metric("Passed" if is_en else "Aprovadas", _format_integer(pass_count))
+        st.metric("Passed" if is_en else "Aprovadas", _format_integer(pass_count, is_en=is_en))
     with col3:
-        st.metric("Warnings" if is_en else "Alertas", _format_integer(warn_count))
+        st.metric("Warnings" if is_en else "Alertas", _format_integer(warn_count, is_en=is_en))
     with col4:
-        st.metric("Failed" if is_en else "Falhas", _format_integer(fail_count))
+        st.metric("Failed" if is_en else "Falhas", _format_integer(fail_count, is_en=is_en))
 
     col5, col6, col7 = st.columns(3)
     with col5:
-        st.metric("Total rows" if is_en else "Total de linhas", _format_integer(quality_results["total_rows"]))
+        st.metric("Total rows" if is_en else "Total de linhas", _format_integer(quality_results["total_rows"], is_en=is_en))
     with col6:
-        st.metric("Total columns" if is_en else "Total de colunas", _format_integer(quality_results["total_columns"]))
+        st.metric("Total columns" if is_en else "Total de colunas", _format_integer(quality_results["total_columns"], is_en=is_en))
     with col7:
         st.metric(
             "Quality score" if is_en else "Score de qualidade",
