@@ -380,3 +380,30 @@ def test_entrypoint_has_no_sibling_pages_folder() -> None:
     # "Page not found" when someone opens the direct link of a page.
     folder = Path(__file__).resolve().parents[1] / "app" / "pages"
     assert not list(folder.glob("*.py"))
+
+
+def test_locale_selector_follows_the_selected_language() -> None:
+    from streamlit.testing.v1 import AppTest
+
+    def page() -> None:
+        import streamlit as st
+
+        from app.i18n import build_locale_selector
+
+        st.write(build_locale_selector())
+
+    app = AppTest.from_function(page).run()
+    for option, header, label, locale in (
+        (None, "Idioma", "Selecione o idioma", "pt-BR"),
+        ("English (US)", "Language", "Select language", "en-US"),
+        ("Português (Brasil)", "Idioma", "Selecione o idioma", "pt-BR"),
+        ("English (US)", "Language", "Select language", "en-US"),
+    ):
+        if option:
+            app.sidebar.selectbox[0].select(option).run()
+        # A later rerun must keep the choice after the label changes.
+        app.run()
+        assert not app.exception
+        assert app.sidebar.header[0].value == header
+        assert app.sidebar.selectbox[0].label == label
+        assert app.markdown[0].value == locale

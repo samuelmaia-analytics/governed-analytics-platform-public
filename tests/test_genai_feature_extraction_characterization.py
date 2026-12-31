@@ -109,6 +109,7 @@ def test_write_jsonl_emits_expected_schema_and_utf8(tmp_path: Path) -> None:
         "title",
         "product_description",
         "features",
+        "needs_review",
         "extraction_mode",
         "model_name",
     }
