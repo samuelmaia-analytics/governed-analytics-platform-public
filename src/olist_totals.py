@@ -87,6 +87,8 @@ def _repurchase(orders: pd.DataFrame, end: pd.Timestamp) -> Records:
     quarter = customers["first_day"].dt.to_period("Q")
     rows: Records = []
     for period, group in customers.groupby(quarter):
+        if len(group) < MIN_GROUP:
+            raise ValueError("A quarter has fewer customers than the minimum.")
         row: dict[str, Any] = {"quarter": str(period), "customers": len(group)}
         gap = (group["second_day"] - group["first_day"]).dt.days
         for limit in REPURCHASE_DAYS:
@@ -101,7 +103,8 @@ def build_totals(items: pd.DataFrame) -> dict[str, Any]:
     """Return the totals from the internal order-item table."""
     items = items.assign(
         month=items["order_purchase_timestamp"].dt.strftime("%Y-%m"),
-        gmv=items["price"] + items["freight_value"],
+        # Same rule as the pipeline and the SQL: a missing amount counts as zero.
+        gmv=items["price"].fillna(0) + items["freight_value"].fillna(0),
     )
     everything = items.drop_duplicates("order_id").assign(
         purchased_at=lambda frame: frame["order_purchase_timestamp"]

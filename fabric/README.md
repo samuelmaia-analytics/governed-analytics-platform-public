@@ -15,6 +15,10 @@ Build the analytical table with the Olist files, run `scripts/build_olist_totals
 review the result and add its SHA-256 to `config/public_distribution_authorizations.json`
 in your copy, with the purpose `olist_totals_dashboard`.
 
+With the original Kaggle files, the SHA-256 is the one in `APPROVED_SHA256` in the notebook,
+and nothing else is needed. If yours is different, find out why before you approve it, and
+then write it in `APPROVED_SHA256`, or the notebook stops before loading anything.
+
 ## Account and cost
 
 Do not use an employer's account without permission. With a personal e-mail, Microsoft

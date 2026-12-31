@@ -9,7 +9,8 @@ This edition does not ship the approved totals file, `data/public/olist_totals_v
 Without it, the scripts stop with "The Olist totals are not authorized for this use".
 Build the analytical table with the Olist files, run `scripts/build_olist_totals.py`,
 review the result and add its SHA-256 to `config/public_distribution_authorizations.json`
-in your copy, with the purpose `olist_totals_dashboard`.
+in your copy, with the purpose `olist_totals_dashboard`. With the original Kaggle files, the
+SHA-256 is the `totals_sha256` of `fabric/evidence/olist_evidence.json`.
 
 ## Cost
 

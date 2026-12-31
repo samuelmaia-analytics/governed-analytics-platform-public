@@ -68,6 +68,25 @@ def test_a_small_month_stops_the_build(items: pd.DataFrame) -> None:
         olist_totals.build_totals(items[~few])
 
 
+def test_a_missing_amount_counts_as_zero_like_in_the_pipeline(items: pd.DataFrame) -> None:
+    changed = items.copy()
+    changed.loc[changed["order_id"].eq("o1"), "freight_value"] = float("nan")
+    changed.loc[changed["order_id"].eq("o3"), "price"] = float("nan")
+    expected = changed["price"].sum() + changed["freight_value"].sum()
+    result = olist_totals.build_totals(changed)
+    assert result["totals"]["gmv"] == pytest.approx(expected)
+    assert sum(row["gmv"] for row in result["monthly"]) == pytest.approx(expected)
+
+
+def test_a_quarter_with_few_customers_stops_the_build(items: pd.DataFrame) -> None:
+    changed = items.copy()
+    # Many orders in the quarter, all from the same customer.
+    quarter = changed["order_purchase_timestamp"].dt.to_period("Q").astype(str).eq("2017Q2")
+    changed.loc[quarter, "customer_unique_id"] = "same"
+    with pytest.raises(ValueError, match="fewer customers"):
+        olist_totals.build_totals(changed)
+
+
 def test_repurchase_needs_a_later_day_and_the_full_window(items: pd.DataFrame) -> None:
     changed = items.copy()
     # Same customer: one on the same day, one 31 days later.
