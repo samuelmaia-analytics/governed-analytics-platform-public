@@ -4,7 +4,7 @@
 
 Dados inconsistentes podem chegar a relatórios executivos quando os critérios de qualidade, privacidade e publicação ficam separados do pipeline. Construí o GAP para verificar essas condições durante o processamento e registrar a decisão antes do consumo. Assim, equipes técnicas podem investigar inconsistências e entender por que um dado segue para publicação ou fica retido.
 
-**[Conheça o GAP no Streamlit](https://governed-analytics-platform.streamlit.app/)** · [Verificações no GitHub Actions](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions)
+**[Conheça o GAP no Streamlit](https://governed-analytics-platform.streamlit.app/)** · [![CI](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml)
 
 ## O que há neste repositório
 
@@ -44,7 +44,7 @@ Nenhuma delas publicou dados: a análise de privacidade recomendou bloquear a pu
 ## Limites desta edição
 
 - **Dados:** as páginas de receita, vendedores e retenção usam [totais reais do Olist](data/public/olist_totals_v1.json), sem linhas individuais e sem grupos com menos de 10 registros. As outras usam uma [amostra sintética](docs/operations/synthetic_public_dataset_manifest.md). O pipeline completo requer dados de entrada que não são distribuídos aqui.
-- **Snowflake e Fabric:** foram testes pontuais, em 30/12/2026. O repositório traz o código e o resultado das verificações. A comparação usa o arquivo de totais do Olist que está no repositório.
+- **Snowflake e Fabric:** em 30/12/2026, carreguei os dados reais e públicos da Olist nas duas plataformas e refiz os cálculos, uma vez em cada. Os totais por mês e região e por estado ficaram iguais aos do [arquivo de totais](data/public/olist_totals_v1.json); no Fabric, as medidas do Power BI também. O repositório traz o código e o registro das verificações no [Snowflake](sql/snowflake/evidence/olist_evidence.json) e no [Fabric](fabric/evidence/olist_evidence.json). O site não se conecta ao Fabric.
 - **Publication Gate:** a publicação e a exportação para o Power BI só rodam por `scripts/run_governance_pipeline.py`, depois de uma decisão aprovada no PostgreSQL. Os outros comandos recusam essas etapas, mas um código Python que importe as funções internas ainda pode contorná-las.
 - **Privacidade:** os códigos publicados são pseudônimos, e os dados não são anônimos. O horário do pedido não é publicado, só o dia, mas a data e os valores juntos ainda podem permitir a reidentificação por cruzamento.
 - **n8n:** roda no computador local e só enquanto ele e o contêiner estão ligados. O painel mostra execuções registradas, não um status ao vivo.
@@ -53,10 +53,11 @@ Nenhuma delas publicou dados: a análise de privacidade recomendou bloquear a pu
 
 ## Execução e documentação
 
-Com Python 3.11 ou superior e as dependências de `pyproject.toml` instaladas em um ambiente isolado:
+Requisitos: Python 3.11 a 3.13 e [uv](https://docs.astral.sh/uv/).
 
 ```bash
-python -m streamlit run app/main.py
+uv sync
+uv run streamlit run app/main.py
 ```
 
 A aplicação não precisa de chave. Para publicar, exportar para o Power BI ou gerar o mart publicado do dbt, crie uma vez a chave dos códigos direto no `.env`, sem exibi-la:
@@ -67,13 +68,24 @@ python -c "import secrets; open('.env', 'a').write('\nGAP_PSEUDONYMIZATION_KEY='
 
 Guarde uma cópia em um cofre de senhas e não a envie ao repositório. Sem a chave, essas etapas param com erro. Se ela mudar, todos os códigos mudam e as saídas precisam ser geradas de novo.
 
-Para testar o código, instale também as dependências de desenvolvimento e execute `python -m pytest tests`.
+Para rodar os testes, instale também as dependências de desenvolvimento:
+
+```bash
+uv sync --extra dev
+uv run pytest
+```
 
 - [Camadas locais](docs/architecture/local_data_lake.md)
 - [Contratos de dados](docs/data_contracts.md)
 - [Escopo público](docs/governance/public_scope.md)
 
 O [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) é um projeto separado, com repositório e documentação próprios.
+
+## Autoria e licença
+
+Projeto pessoal de [Samuel Maia](https://github.com/samuelmaia-analytics), desenvolvido com apoio de IA e independente da Avanade e de seus clientes.
+
+O código está sob a licença [CC BY-NC 4.0](LICENSE). Os totais vêm do [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), sob CC BY-NC-SA 4.0, com limpeza, junção e soma.
 
 ## English
 
@@ -86,13 +98,15 @@ Four local n8n executions, on December 29 and 30, 2026, show how the pipeline re
 Limits of this edition:
 
 - **Data:** the revenue, seller and retention pages use [real Olist totals](data/public/olist_totals_v1.json), with no individual rows and no group smaller than 10. The other pages use a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
-- **Snowflake and Fabric:** one-time tests, run on December 30, 2026. The repository has the code (`sql/snowflake/`, `fabric/`) and the result of the checks. The comparison uses the Olist totals file in this repository.
+- **Snowflake and Fabric:** on December 30, 2026, I loaded the real, public Olist data into both platforms and repeated the calculations, once in each. The totals by month and region and by state matched the [totals file](data/public/olist_totals_v1.json); in Fabric, so did the Power BI measures. The repository has the code and the recorded checks for [Snowflake](sql/snowflake/evidence/olist_evidence.json) and [Fabric](fabric/evidence/olist_evidence.json). The site does not connect to Fabric.
 - **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
 - **Privacy:** published codes are pseudonyms keyed with a secret (HMAC-SHA-256), and the data is not anonymous. Only the order date is published, not the time, but dates and values together may still allow reidentification by matching.
 - **n8n:** it runs on a local computer, only while the computer and the container are on. The dashboard shows recorded executions, not a live status.
 - **Snowflake query page:** it needs your own configuration. The filter reads only the text of the command, so the Snowflake role must also be limited to reading.
 - **Azure and AWS:** reference architectures, not deployments. Each page separates the local workflow (**AS-IS**) from the cloud proposal (**TO-BE**) and has a text description. The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
 
-To run it, install the dependencies declared in `pyproject.toml` in an isolated environment and run `python -m streamlit run app/main.py`. The app needs no key. Publishing, the Power BI export and the published dbt mart need `GAP_PSEUDONYMIZATION_KEY` in `.env`, created with the command shown above. Run the tests with `python -m pytest tests`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.
+To run it, use Python 3.11 to 3.13 and [uv](https://docs.astral.sh/uv/): `uv sync`, then `uv run streamlit run app/main.py`. The app needs no key. Publishing, the Power BI export and the published dbt mart need `GAP_PSEUDONYMIZATION_KEY` in `.env`, created with the command shown above. Run the tests with `uv sync --extra dev` and `uv run pytest`. See the [public scope](docs/governance/public_scope.md) for distribution boundaries.
 
 [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a separate project with its own repository and documentation.
+
+This is a personal project by Samuel Maia, built with AI support and independent of Avanade and its clients. The code is licensed under [CC BY-NC 4.0](LICENSE). The totals derive from the Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0), cleaned, joined and summed.
