@@ -1,25 +1,39 @@
-# Governed Analytics Platform
+<h1 align="center">Governed Analytics Platform</h1>
 
-**Português** · [English](README.en.md) · [Portfólio](https://www.samuelmaia-analytics.com.br/)
+<p align="center"><strong>Um pipeline que registra por que cada dado foi publicado ou retido.</strong></p>
 
-Dados inconsistentes podem chegar a relatórios executivos quando os critérios de qualidade, privacidade e publicação ficam separados do pipeline. Construí o GAP para verificar essas condições durante o processamento e registrar a decisão antes do consumo. Assim, equipes técnicas podem investigar inconsistências e entender por que um dado segue para publicação ou fica retido.
+<p align="center"><strong>Português</strong> · <a href="README.en.md">English</a> · <a href="https://governed-analytics-platform.streamlit.app/">Aplicação</a> · <a href="https://www.samuelmaia-analytics.com.br/">Portfólio</a></p>
 
-**[Conheça o GAP no Streamlit](https://governed-analytics-platform.streamlit.app/)** · [![CI](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml)
+[![CI](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samuelmaia-analytics/governed-analytics-platform-public/actions/workflows/ci.yml)
 
-## Como funciona
+Dados inconsistentes podem chegar a relatórios executivos quando qualidade, privacidade e publicação são conferidas fora do pipeline. No GAP, essas verificações fazem parte da execução, e a decisão é gravada antes de qualquer liberação. Assim, equipes técnicas podem investigar por que um dado segue para publicação ou fica retido.
 
-```mermaid
-flowchart LR
-    A[Inventário e padronização] --> B[Tabela analítica]
-    B --> C[Classificação, contratos e regras]
-    C --> D[Checagens de qualidade]
-    D --> E{Publication Gate}
-    E -->|Aprovado| F[Publicação e modelos semânticos]
-    F --> G[Monitoramento, linhagem e Power BI]
-    E -->|Bloqueado| H[Encerra sem publicar]
-```
+## Como o dado chega à decisão
 
-O Gate usa as checagens da própria execução e os controles de privacidade. Uma checagem reprovada bloqueia a publicação, e a decisão fica gravada no PostgreSQL com o motivo, tanto na aprovação quanto no bloqueio.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture/gap-flow-pt-light.svg">
+  <img src="docs/assets/architecture/gap-flow-pt-dark.svg" alt="Fluxo do GAP em quatro partes: preparar os dados, verificar na mesma execução, decidir por cinco critérios em ordem e liberar ou encerrar sem publicar." width="960">
+</picture>
+
+A animação mostra dois exemplos ilustrativos, não uma execução ao vivo. O diagrama é gerado por [`gap_flow.py`](docs/assets/architecture/gap_flow.py).
+
+## O que o pipeline garante, e como isso é testado
+
+| Garantia | Como funciona | Teste |
+|---|---|---|
+| **Sem evidência, não publica** | Se a execução atual não tem resultado de qualidade, o Gate bloqueia, mesmo que exista um resultado antigo em disco. | [`test_missing_current_quality_blocks_even_when_stale_csv_exists`](tests/test_run_governance_pipeline.py) |
+| **Privacidade vem antes da publicação** | Os controles rodam sobre os dados candidatos. Uma reprovação impede a etapa `publish`. | [`test_privacy_failure_blocks_publish_before_publish_step`](tests/test_run_governance_pipeline.py) |
+| **O bloqueio também fica registrado** | A decisão é gravada no PostgreSQL antes de a execução terminar com erro. | [`test_blocked_decision_is_persisted_before_main_raises`](tests/test_run_governance_pipeline.py) |
+| **Power BI não contorna o Gate** | A exportação exige uma publicação aprovada na mesma execução. | [`test_power_bi_export_requires_an_earlier_publish_in_the_same_run`](tests/test_run_governance_pipeline.py) |
+
+**O que ainda não é garantido:** um código Python que importe as funções internas consegue contornar o Gate. Ele protege o fluxo de execução, não substitui o controle de acesso.
+
+<details>
+<summary><strong>Por que uma ordem de critérios, e não uma nota única</strong></summary>
+
+Uma nota média pode esconder uma falha: 24 de 25 checagens aprovadas dão 96%, mas a que falhou pode invalidar o relatório. Por isso, qualquer checagem reprovada bloqueia. A nota é gravada com a decisão, mas não decide. O custo é parar mais vezes e exigir investigação.
+
+</details>
 
 ## O que há neste repositório
 
