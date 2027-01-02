@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from unittest.mock import MagicMock, patch
 
 import pandas as pd
@@ -120,14 +121,15 @@ def test_health_check_success() -> None:
     assert result["database"] == "db"
 
 
-def test_health_check_failure() -> None:
+def test_health_check_failure_keeps_the_cause_in_the_log_only(caplog) -> None:
     connector = SnowflakeConnector(_make_config())
     with patch.object(
         SnowflakeConnector, "connect", side_effect=Exception("connection refused")
     ):
         result = connector.health_check()
     assert result["status"] == "error"
-    assert "connection refused" in result["detail"]
+    assert "connection refused" not in str(result)
+    assert "connection refused" in caplog.text
 
 
 # --- SnowflakeConnector.query ---
@@ -218,3 +220,15 @@ def test_read_only_violation_explains_why_a_statement_is_blocked(sql: str, reaso
 )
 def test_read_only_violation_accepts_single_reads(sql: str) -> None:
     assert read_only_violation(sql) is None
+
+
+@pytest.mark.parametrize("chunk", ["\n    /*", "$", "$$a", "''", "'a''", "/*$", "->"])
+@pytest.mark.parametrize("prefix", ["", "SELECT ", "SELECT '", "SELECT $$"])
+def test_read_only_check_stays_fast_on_long_repetitive_text(
+    prefix: str, chunk: str
+) -> None:
+    sql = prefix + chunk * (200_000 // len(chunk))
+    started = time.perf_counter()
+    read_only_violation(sql)
+    # Takes well under 1 s. A quadratic scan of this text would take minutes.
+    assert time.perf_counter() - started < 10

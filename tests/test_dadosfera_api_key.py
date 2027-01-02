@@ -239,3 +239,73 @@ def test_main_creates_key_and_saves_env(monkeypatch, tmp_path: Path, capsys) -> 
     assert exit_code == 0
     assert "CUSTOM_TOKEN=secret-999" in env_path.read_text(encoding="utf-8")
     assert "Nova API key criada com sucesso." in capsys.readouterr().out
+
+
+def _run_main(monkeypatch, arguments: list[str], calls: list[str] | None = None) -> None:
+    """Run main() against a fake API whose every answer carries a secret."""
+    calls = [] if calls is None else calls
+
+    class DummySettings:
+        class DadosferaSettings:
+            base_url = "https://maestro.example.com"
+            username = "user"
+            password = "account-password"
+            totp = None
+            effective_access_token = "token"
+
+            @staticmethod
+            def validate_credentials(*, operation: str) -> None:
+                return None
+
+        dadosfera = DadosferaSettings()
+
+    class DummyClient:
+        def __init__(self, **kwargs: object) -> None:
+            return None
+
+        def sign_in(self) -> None:
+            calls.append("sign_in")
+
+        def list_api_keys(self) -> list[dict[str, object]]:
+            return [{"id": 1, "name": "default", "key": "listed-secret"}]
+
+        def create_api_key(self, permissions: list[int]) -> dict[str, object]:
+            calls.append("create")
+            return {"id": 2, "data": {"api_key": "created-secret"}}
+
+    monkeypatch.setattr(dadosfera_api_key, "load_app_settings", lambda: DummySettings())
+    monkeypatch.setattr(dadosfera_api_key, "DadosferaApiKeyClient", DummyClient)
+    monkeypatch.setattr(dadosfera_api_key, "configure_logging", lambda: None)
+    dadosfera_api_key.main(arguments)
+
+
+@pytest.mark.parametrize("extra", [[], ["--json"]])
+def test_main_saves_the_new_key_without_showing_any_secret(
+    monkeypatch, tmp_path: Path, capsys, extra: list[str]
+) -> None:
+    env_path = tmp_path / ".env"
+
+    _run_main(monkeypatch, ["--save-env", "--env-path", str(env_path), *extra])
+
+    shown = "".join(capsys.readouterr())
+    assert "created-secret" in env_path.read_text(encoding="utf-8")
+    for secret in ("created-secret", "listed-secret", "account-password"):
+        assert secret not in shown
+
+
+def test_list_only_json_hides_secrets_returned_by_the_api(monkeypatch, capsys) -> None:
+    _run_main(monkeypatch, ["--list-only", "--json"])
+
+    assert json.loads(capsys.readouterr().out)["api_keys"] == [
+        {"id": 1, "name": "default"}
+    ]
+
+
+def test_main_refuses_to_create_a_key_that_would_be_lost(monkeypatch, capsys) -> None:
+    calls: list[str] = []
+
+    with pytest.raises(SystemExit):
+        _run_main(monkeypatch, [], calls)
+
+    assert calls == []
+    assert "--save-env" in capsys.readouterr().err
