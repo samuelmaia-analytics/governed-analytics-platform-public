@@ -24,15 +24,7 @@ class AcceptedVulnerability(TypedDict):
 
 # Temporary, reviewed exceptions. Each one covers a single package version and
 # advisory, and stops applying after review_by or once a fixed version exists.
-ACCEPTED_VULNERABILITIES: tuple[AcceptedVulnerability, ...] = (
-    {
-        "package": "pillow",
-        "version": "13.0.0",
-        "id": "CVE-2026-137940",
-        "review_by": date(2027, 1, 27),
-        "reason": "No fixed release on 2026-12-28; the project does not call PIL.ImageMath.",
-    },
-)
+ACCEPTED_VULNERABILITIES: tuple[AcceptedVulnerability, ...] = ()
 
 
 def is_accepted(dependency: dict, vulnerability: object, today: date) -> bool:

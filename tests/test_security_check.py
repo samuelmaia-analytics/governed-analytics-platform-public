@@ -91,8 +91,20 @@ def test_export_failure_is_blocking_without_running_audit(monkeypatch, capsys):
     assert "category=operational_error exit_code=2" in capsys.readouterr().out
 
 
-PILLOW = security.ACCEPTED_VULNERABILITIES[0]
-REVIEW_BY = PILLOW["review_by"]
+REVIEW_BY = date(2027, 1, 27)
+# Past exception, kept as the sample entry that exercises the mechanism.
+PILLOW = {
+    "package": "pillow",
+    "version": "13.0.0",
+    "id": "CVE-2026-137940",
+    "review_by": REVIEW_BY,
+    "reason": "Sample entry",
+}
+
+
+@pytest.fixture
+def pillow_exception(monkeypatch):
+    monkeypatch.setattr(security, "ACCEPTED_VULNERABILITIES", (PILLOW,))
 
 
 def _pillow(**changes):
@@ -103,19 +115,20 @@ def _pillow(**changes):
     return dependency
 
 
-def test_accepted_vulnerabilities_are_limited_to_the_reviewed_pillow_cve():
-    assert [(e["package"], e["version"], e["id"]) for e in security.ACCEPTED_VULNERABILITIES] == [
-        ("pillow", "13.0.0", "CVE-2026-137940"),
-    ]
-    assert REVIEW_BY == date(2027, 1, 27)
-    assert PILLOW["reason"].strip()
+def test_no_vulnerability_is_currently_accepted():
+    assert security.ACCEPTED_VULNERABILITIES == ()
+
+
+def test_finding_without_a_registered_exception_is_blocking():
+    report = {"dependencies": [_pillow()]}
+    assert security.classify("dependencies", 1, report, today=REVIEW_BY) == "vulnerabilities"
 
 
 @pytest.mark.parametrize("dependency", [
     _pillow(),
     _pillow(id="GHSA-rr9w-vmjp-9cg9", aliases=["CVE-2026-137940"]),
 ])
-def test_accepted_vulnerability_passes_until_review_date(dependency):
+def test_accepted_vulnerability_passes_until_review_date(dependency, pillow_exception):
     report = {"dependencies": [dependency, {"name": "clean", "version": "1", "vulns": []}]}
     assert security.classify("dependencies", 1, report, today=REVIEW_BY) == "pass_with_exceptions"
 
@@ -127,27 +140,27 @@ def test_accepted_vulnerability_passes_until_review_date(dependency):
     _pillow(fix_versions=["13.0.1"]),
     _pillow(vulns=[_pillow()["vulns"][0], {"id": "SYNTHETIC", "fix_versions": []}]),
 ])
-def test_exception_does_not_cover_other_findings_or_available_fixes(dependency):
+def test_exception_does_not_cover_other_findings_or_available_fixes(dependency, pillow_exception):
     assert security.classify("dependencies", 1, {"dependencies": [dependency]}, today=REVIEW_BY) == "vulnerabilities"
 
 
-def test_exception_does_not_hide_a_finding_in_another_package():
+def test_exception_does_not_hide_a_finding_in_another_package(pillow_exception):
     report = {"dependencies": [_pillow(), {"name": "other", "version": "1", "vulns": [{"id": "SYNTHETIC"}]}]}
     assert security.classify("dependencies", 1, report, today=REVIEW_BY) == "vulnerabilities"
 
 
-def test_exception_without_fix_information_is_blocking():
+def test_exception_without_fix_information_is_blocking(pillow_exception):
     dependency = _pillow()
     del dependency["vulns"][0]["fix_versions"]
     assert security.classify("dependencies", 1, {"dependencies": [dependency]}, today=REVIEW_BY) == "vulnerabilities"
 
 
-def test_exception_expires_after_review_date():
+def test_exception_expires_after_review_date(pillow_exception):
     report = {"dependencies": [_pillow()]}
     assert security.classify("dependencies", 1, report, today=REVIEW_BY + timedelta(days=1)) == "vulnerabilities"
 
 
-def test_exception_does_not_hide_incomplete_audit():
+def test_exception_does_not_hide_incomplete_audit(pillow_exception):
     report = {"dependencies": [_pillow(), {"name": "other", "skip_reason": "SYNTHETIC"}]}
     assert security.classify("dependencies", 1, report, today=REVIEW_BY) == "incomplete_audit"
 
