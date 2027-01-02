@@ -35,6 +35,8 @@ The animation shows three illustrative examples, not a live run. The diagram is 
 
 An average can hide a failure: 24 of 25 passed checks give 96%, but the one that failed may invalidate the report. That is why any failed check blocks. The score is saved with the decision but does not decide. The cost is stopping more often and having to investigate.
 
+If a check often stops the flow without affecting the report, the way forward is to downgrade it to a warning, with the approval on record. Switching to an average would hide failures again.
+
 </details>
 
 ## What is in this repository
