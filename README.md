@@ -35,6 +35,8 @@ A animação mostra três exemplos ilustrativos, não uma execução ao vivo. O 
 
 Uma nota média pode esconder uma falha: 24 de 25 checagens aprovadas dão 96%, mas a que falhou pode invalidar o relatório. Por isso, qualquer checagem reprovada bloqueia. A nota é gravada com a decisão, mas não decide. O custo é parar mais vezes e exigir investigação.
 
+Se uma checagem parar o fluxo muitas vezes sem afetar o relatório, o caminho é rebaixá-la para alerta, com aprovação registrada. Mudar para uma média voltaria a esconder falhas.
+
 </details>
 
 ## O que há neste repositório
