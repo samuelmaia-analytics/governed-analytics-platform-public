@@ -35,12 +35,13 @@ Save the evidence before deleting anything.
 
 ## Steps
 
-1. Prepare the files. Nothing is sent. `--source` is the folder with the Olist CSV files.
+1. Prepare the files. Nothing is sent. `--source` is the folder with the Olist CSV files
+   and `--folder` is a folder of your choice, outside the repository.
    City, postal code, reviews and the identifier shared by a customer's orders are left
    out.
 
    ```powershell
-   .venv\Scripts\python.exe scripts\fabric_olist.py --source <folder> --folder C:\GAP-Fabric
+   .venv\Scripts\python.exe scripts\fabric_olist.py --source <folder> --folder <work-folder>
    ```
 
 2. Create a workspace on the capacity and a Lakehouse in it. Leave the

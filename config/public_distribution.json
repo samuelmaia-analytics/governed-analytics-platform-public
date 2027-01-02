@@ -4,8 +4,8 @@
   "authorizations": [
     {
       "dataset": "docs/architecture/local_data_lake.md",
-      "version": "bcea8ab2ee07db1690123d83b2e3d2776a243bc59a6a1c1103732f0fc982bb9a",
-      "sha256": "bcea8ab2ee07db1690123d83b2e3d2776a243bc59a6a1c1103732f0fc982bb9a",
+      "version": "2b380fcb7eaa6c842a382e021c3955b544ef104e0fad74a7b0ceadf23bf990ff",
+      "sha256": "2b380fcb7eaa6c842a382e021c3955b544ef104e0fad74a7b0ceadf23bf990ff",
       "purpose": "documentation_preview",
       "audience": "public",
       "status": "Approved",
@@ -13,8 +13,8 @@
     },
     {
       "dataset": "docs/data_contracts.md",
-      "version": "c4e8f670eb5fc01fb1259f614e76debe4a21e12b06b580b5f0153a493e397b2b",
-      "sha256": "c4e8f670eb5fc01fb1259f614e76debe4a21e12b06b580b5f0153a493e397b2b",
+      "version": "93bdc7f612b5bf0fafd689f859a9d67d55a7dfd7c5029f4a24c7895e95434af0",
+      "sha256": "93bdc7f612b5bf0fafd689f859a9d67d55a7dfd7c5029f4a24c7895e95434af0",
       "purpose": "documentation_preview",
       "audience": "public",
       "status": "Approved",
