@@ -33,7 +33,7 @@ from src.utils import ensure_directory
 LOGGER = logging.getLogger(__name__)
 PROJECT_NAME = "olist_governed_analytics_platform"
 COLLECTION_ID = "olist_analytics_platform_collection"
-COLLECTION_PATH = CATALOG_DIR / "dadosfera_collection.json"
+COLLECTION_PATH = CATALOG_DIR / "olist_collection.json"
 ASSET_INVENTORY_PATH = CATALOG_DIR / "collection_assets_inventory.csv"
 REPORT_PATH = DOCS_DIR / "collection_catalog.md"
 
@@ -372,7 +372,6 @@ def collect_assets() -> list[CatalogAsset]:
         DOCS_DIR / "data_classification.md",
         DOCS_DIR / "architecture.md",
         DOCS_DIR / "technical_narrative.md",
-        DOCS_DIR / "about_dadosfera.md",
         DOCS_DIR / "genai_bonus.md",
         DOCS_DIR / "privacy_governance.md",
         DOCS_DIR / "governance_policy.md",
