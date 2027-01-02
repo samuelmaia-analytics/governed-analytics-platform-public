@@ -28,6 +28,8 @@ from src.settings import load_app_settings
 
 LOGGER = logging.getLogger(__name__)
 DEFAULT_ENV_PATH = ROOT_DIR / ".env"
+# Only these fields are shown. Any other field of the API may carry a secret.
+VISIBLE_KEY_FIELDS = ("id", "name", "permissions", "created_at", "expires_at")
 
 
 class DadosferaApiKeyClient:
@@ -177,6 +179,10 @@ def extract_api_key_secret(response_body: dict[str, Any]) -> str | None:
     return None
 
 
+def visible_fields(item: dict[str, Any]) -> dict[str, Any]:
+    return {field: item[field] for field in VISIBLE_KEY_FIELDS if field in item}
+
+
 def parse_permissions(raw_permissions: str) -> list[int]:
     values = [chunk.strip() for chunk in raw_permissions.split(",")]
     permissions = [int(value) for value in values if value]
@@ -212,7 +218,7 @@ def upsert_env_var(env_path: Path, key: str, value: str) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Cria uma API key da Dadosfera e opcionalmente salva no .env."
+        description="Cria uma API key da Dadosfera e salva no .env, sem exibir o valor."
     )
     parser.add_argument(
         "--permissions",
@@ -231,7 +237,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Nome da variavel a persistir no .env.",
     )
     parser.add_argument(
-        "--save-env", action="store_true", help="Salva a nova API key no arquivo .env."
+        "--save-env", action="store_true", help="Salva a nova API key no arquivo .env. Obrigatorio para criar."
     )
     parser.add_argument(
         "--list-only",
@@ -245,6 +251,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if not args.list_only and not args.save_env:
+        parser.error(
+            "use --save-env para criar uma chave: o valor nao e exibido e seria perdido. "
+            "Para apenas consultar, use --list-only."
+        )
 
     configure_logging()
     settings = load_app_settings()
@@ -259,22 +270,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     client.sign_in()
 
-    output: dict[str, Any] = {"api_keys": client.list_api_keys()}
+    output: dict[str, Any] = {
+        "api_keys": [visible_fields(item) for item in client.list_api_keys()]
+    }
 
     if not args.list_only:
         permissions = parse_permissions(args.permissions)
         created = client.create_api_key(permissions)
         created_key = extract_api_key_secret(created)
-        output["created"] = created
-        output["created_secret"] = created_key
-        if args.save_env:
-            if not created_key:
-                raise RuntimeError(
-                    "A API respondeu sem retornar o valor secreto da nova chave."
-                )
-            upsert_env_var(args.env_path, args.env_var, created_key)
-            output["saved_env_path"] = str(args.env_path)
-            output["saved_env_var"] = args.env_var
+        if not created_key:
+            raise RuntimeError(
+                "A API respondeu sem retornar o valor secreto da nova chave."
+            )
+        upsert_env_var(args.env_path, args.env_var, created_key)
+        output["created"] = visible_fields(created)
+        output["saved_env_path"] = str(args.env_path)
+        output["saved_env_var"] = args.env_var
 
     if args.json:
         print(json.dumps(output, ensure_ascii=False, indent=2))
@@ -282,10 +293,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"API keys listadas: {len(output['api_keys'])}")
         if "created" in output:
             print("Nova API key criada com sucesso.")
-            if output.get("created_secret"):
-                print(f"Valor secreto retornado: {output['created_secret']}")
-            else:
-                print("A resposta de criacao nao expôs o valor secreto da chave.")
         if output.get("saved_env_path"):
             print(
                 f"Chave salva em {output['saved_env_path']} na variavel {output['saved_env_var']}."
