@@ -11,11 +11,13 @@ Dados inconsistentes podem chegar a relatórios executivos quando qualidade, pri
 ## Como o dado chega à decisão
 
 <picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: light)" srcset="docs/assets/architecture/gap-flow-pt-light-mobile.svg">
+  <source media="(max-width: 640px)" srcset="docs/assets/architecture/gap-flow-pt-dark-mobile.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture/gap-flow-pt-light.svg">
   <img src="docs/assets/architecture/gap-flow-pt-dark.svg" alt="Fluxo do GAP em quatro partes: preparar os dados, verificar na mesma execução, decidir por cinco critérios em ordem e liberar ou encerrar sem publicar." width="960">
 </picture>
 
-A animação mostra dois exemplos ilustrativos, não uma execução ao vivo. O diagrama é gerado por [`gap_flow.py`](docs/assets/architecture/gap_flow.py).
+A animação mostra três exemplos ilustrativos, não uma execução ao vivo. O diagrama é gerado por [`gap_flow.py`](docs/assets/architecture/gap_flow.py).
 
 ## O que o pipeline garante, e como isso é testado
 
@@ -43,7 +45,7 @@ Uma nota média pode esconder uma falha: 24 de 25 checagens aprovadas dão 96%, 
 | Modelos e testes dbt com DuckDB | [`dbt/`](dbt/) |
 | Consultas analíticas e estrutura do PostgreSQL | [`sql/`](sql/) |
 | Contratos de schema, qualidade, privacidade e publicação | [`contracts/`](contracts/) |
-| Publication Gate, com decisões de aprovar, revisar ou bloquear | [`src/publication_gate.py`](src/publication_gate.py) |
+| Publication Gate, que bloqueia, libera com alerta ou libera | [`src/publication_gate.py`](src/publication_gate.py) |
 | Códigos publicados com chave secreta (HMAC-SHA-256) | [`src/pseudonymization.py`](src/pseudonymization.py) |
 | Linhagem e evidências de execução | [`src/lineage.py`](src/lineage.py) · [`src/publication_provenance/`](src/publication_provenance/) |
 | Aplicação Streamlit | [`app/`](app/) |

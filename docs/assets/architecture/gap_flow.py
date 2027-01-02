@@ -1,500 +1,704 @@
-"""Generate the animated GAP flow shown in the READMEs (two languages, two themes).
+"""Gera o diagrama animado dos READMEs: dois idiomas, dois temas, computador e celular.
 
-Run from the repository root:
+Na raiz do repositório:
 
     python docs/assets/architecture/gap_flow.py
 
-The steps come from src/run_platform_pipeline.py, the decision criteria from
-src/publication_gate.py and the order from scripts/run_governance_pipeline.py.
-The animation is illustrative. It does not show a live or recorded run.
+As cinco condições e a ordem vêm de evaluate_operational_publication_gate, em src/publication_gate.py.
+Usa só a biblioteca padrão. O SVG não tem scripts nem rede, e fica parado com prefers-reduced-motion.
 """
 
 from html import escape
 from pathlib import Path
 
-WIDTH, HEIGHT = 960, 812
-CARD_W, CARD_H = 168, 92
-COLUMNS = [28 + index * 184 for index in range(5)]
-PREPARE_Y, CHECK_Y, GATE_Y, RELEASE_Y = 50, 222, 394, 648
-GATE_W, GATE_H = 712, 174
-ENTRY_X = COLUMNS[0] + 16
-
-SANS = "-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,Consolas,Menlo,monospace"
-
+OUTPUT = Path(__file__).resolve().parent
+FONT = "Segoe UI,-apple-system,Helvetica,Arial,sans-serif"
 THEMES = {
     "dark": {
-        "background": "#0d1626",
-        "band": "#121f33",
-        "card": "#1a2b45",
-        "line": "#35507a",
-        "text": "#f2f6fc",
-        "muted": "#a9bad3",
-        "flow": "#7fb2ff",
-        "ok": "#4cd08d",
-        "warn": "#f0bf4f",
-        "bad": "#ff8a80",
+        "text": "#f4f7fd",
+        "muted": "#a8b8d3",
+        "flow": "#6ea8ff",
+        "ok": "#3ddc97",
+        "warn": "#ffc24d",
+        "bad": "#ff7a70",
+        "bg": ("#0b1730", "#0d1f3f", "#0a2a3c"),
+        "hero": "#0d1b36",
+        "pip": "#14284c",
+        "seen": "#5f7aa8",
+        "ink": "#08152c",
+        "shade": ".55",
+        "stop": "#3a1f2b",
     },
     "light": {
-        "background": "#ffffff",
-        "band": "#f3f6fb",
-        "card": "#ffffff",
-        "line": "#b9c8de",
-        "text": "#14233a",
-        "muted": "#4c5f7b",
+        "text": "#12213a",
+        "muted": "#4a5d7a",
         "flow": "#2563c9",
-        "ok": "#137a47",
+        "ok": "#0b7a4b",
         "warn": "#8a5a00",
-        "bad": "#b3261e",
+        "bad": "#bf2f26",
+        "bg": ("#f4f8ff", "#eef4fe", "#eaf7f3"),
+        "hero": "#ffffff",
+        "pip": "#ffffff",
+        "seen": "#7c90b0",
+        "ink": "#ffffff",
+        "shade": ".16",
+        "stop": "#fdecea",
     },
 }
+# Ícones próprios, em grade de 24 x 24.
+ICONS = {
+    "files": "M8 3h7l4 4v11H8zM15 3v4h4M5 7v14h11",
+    "check": "M4 12.5l5 5L20 6.5",
+    "tidy": "M4 6h16M4 12h10M4 18h6M17 14l3 3l-3 3",
+    "join": "M4 5h5l6 7h5M4 19h5l6-7M17 9l3 3l-3 3",
+    "list": "M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5",
+    "trash": "M12 4l9 16H3zM12 10v4M12 17v.5",
+    "upload": "M12 16V4M7 9l5-5l5 5M4 16v4h16v-4",
+    "chart": "M4 20h16M7 20v-7M12 20V6M17 20v-10",
+    "db": "M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0",
+    "stop": "M6 6l12 12M18 6L6 18",
+    "shield": "M12 3l8 3v6c0 5-4 8-8 9.5C8 20 4 17 4 12V6zM8.5 12l2.5 2.5l4.5-5",
+    "book": "M4 5c3-1 6-1 8 1c2-2 5-2 8-1v14c-3-1-6-1-8 1c-2-2-5-2-8-1zM12 6v14",
+    "route": "M6 4a2 2 0 1 1 0 4a2 2 0 1 1 0-4M18 16a2 2 0 1 1 0 4a2 2 0 1 1 0-4M8 6h6c5 0 5 6 0 6h-4c-5 0-5 6 0 6h6",
+    "model": "M5 5h5v5H5zM14 14h5v5h-5zM14 5h5v5h-5zM5 14h5v5H5zM10 7.500h4M10 16.500h4M16.500 10v4",
+}
 
-# Same order as evaluate_operational_publication_gate.
-DECISIONS = ["BLOCKED", "BLOCKED", "BLOCKED", "APPROVED_WITH_WARNINGS", "APPROVED"]
-
-TEXTS = {
-    "pt": {
-        "title": "Fluxo do GAP: da origem do dado à decisão de publicar",
-        "description": (
-            "Os arquivos de origem são conferidos, padronizados e reunidos na tabela "
-            "analítica; linhas rejeitadas vão para a quarentena. Na mesma execução, o "
-            "pipeline classifica os dados e verifica contratos, regras de negócio, "
-            "qualidade e privacidade. O Publication Gate avalia cinco critérios em "
-            "ordem, grava a decisão no PostgreSQL e só então libera ou encerra sem "
-            "publicar."
+# Os textos em par são (português, inglês). Cada caso de "runs" lista os passos da animação.
+DATA = {
+    "title": (
+        "GAP: o dado só sai com uma decisão",
+        "GAP: data only leaves with a decision",
+    ),
+    "pill": (("Execução local", "Runs locally"), "ok"),
+    "desc": (
+        (
+            "Os arquivos de origem são conferidos, padronizados e reunidos; linhas rejeitadas vão para a quarentena. Na mesma execução, o pipeline faz "
+            "cinco verificações. O Publication Gate avalia cinco condições em ordem, grava a decisão e só então libera ou encerra sem publicar."
         ),
-        "bands": [
-            "1  Preparar os dados",
-            "2  Verificar, na mesma execução",
-            "3  Decidir, nesta ordem",
-            "4  Liberar ou encerrar",
-        ],
-        "prepare": [
-            ("Bronze", "Arquivos de origem", "CSVs como recebidos"),
-            ("inventory", "Conferir", "Os arquivos chegaram?"),
-            ("profiling · Silver", "Padronizar", "Formato e perfil"),
-            ("build · Gold", "Reunir", "fact_orders_enriched"),
-            ("quarentena", "Linhas rejeitadas", "Com a regra violada"),
-        ],
-        "check": [
-            ("classify", "Classificação", "Que dado é este?"),
-            ("contracts", "Contratos", "O schema confere?"),
-            ("business_rules", "Regras", "O valor faz sentido?"),
-            ("quality", "Qualidade", "As checagens passam?"),
-            ("privacy_preflight", "Privacidade", "Os controles passam?"),
-        ],
-        "criteria": [
-            "Sem resultado de qualidade, ou contagem inconsistente",
-            "Checagem reprovada ou falha crítica",
-            "Controle de privacidade reprovado",
-            "Só alertas",
-            "Tudo aprovado",
-        ],
-        "record": [
-            "A decisão é gravada",
-            "antes de qualquer",
-            "liberação, com as",
-            "contagens que a",
-            "sustentam.",
-        ],
-        "release": [
-            ("publish", "Publicar", "Dados minimizados"),
-            ("semantic", "Modelos semânticos", "Logística, seller, cohort"),
-            ("monitor · lineage", "Acompanhar", "Linhagem e catálogo"),
-            ("bi", "Power BI", "Exportação"),
-            ("fim", "Encerrar", "Nada é publicado"),
-        ],
-        "approved": "aprovado",
-        "blocked": "bloqueado",
-        "rejected": "rejeitadas",
-        "legend": ("Execução local. Os nomes técnicos são etapas e camadas do código."),
-        "example_ok": (
-            "Exemplo ilustrativo 1: linhas com defeito são separadas, "
-            "e o restante passa em tudo."
+        (
+            "Source files are checked, standardized and joined; rejected rows go to quarantine. In the same run, the pipeline makes five checks. The "
+            "Publication Gate evaluates five conditions in order, records the decision and only then releases the data or stops without publishing."
         ),
-        "example_bad": (
-            "Exemplo ilustrativo 2: uma checagem de qualidade falha, "
-            "e nada é publicado."
+    ),
+    "zones": {
+        "in": (
+            ("Preparar e verificar", "Prepare and check"),
+            "flow",
+            165,
+            130,
+            550,
+            470,
+        ),
+        "out": (("Liberado", "Released"), "ok", 965, 100, 297, 225),
+    },
+    "nodes": {
+        "src": {
+            "at": (90, 300),
+            "icon": "files",
+            "name": "Bronze",
+            "role": ("CSVs da Olist", "Olist CSVs"),
+            "kind": "tile",
+        },
+        "n1": {
+            "at": (235, 300),
+            "icon": "check",
+            "name": ("Conferir", "Check"),
+            "role": ("Chegaram?", "All here?"),
+            "kind": "tile",
+        },
+        "n2": {
+            "at": (370, 300),
+            "icon": "tidy",
+            "name": ("Padronizar", "Standardize"),
+            "role": "Silver",
+            "kind": "tile",
+        },
+        "n3": {
+            "at": (505, 300),
+            "icon": "join",
+            "name": ("Reunir", "Join"),
+            "role": "Gold",
+            "kind": "tile",
+        },
+        "n4": {
+            "at": (640, 300),
+            "icon": "list",
+            "name": ("Verificar", "Verify"),
+            "role": ("5 verificações", "5 checks"),
+            "kind": "tile",
+        },
+        "qua": {
+            "at": (505, 490),
+            "icon": "trash",
+            "name": ("Quarentena", "Quarantine"),
+            "role": ("Linhas com defeito", "Faulty rows"),
+            "kind": "tile",
+        },
+        "gate": {
+            "at": (850, 300),
+            "icon": "shield",
+            "name": (["Publication", "Gate"], ["Publication", "Gate"]),
+            "badge": ("Decide na execução", "Decides in the run"),
+            "asks": [
+                (("Há resultado completo?", "Is the result complete?"), "bad"),
+                (("Alguma checagem falhou?", "Did any check fail?"), "bad"),
+                (("Privacidade reprovada?", "Did privacy fail?"), "bad"),
+                (("Só alertas?", "Warnings only?"), "warn"),
+                (("Tudo aprovado", "Everything passed"), "ok"),
+            ],
+            "rest": ("Cinco condições, em ordem", "Five conditions, in order"),
+            "note": ("A decisão fica gravada", "The decision is recorded"),
+            "kind": "hero",
+        },
+        "gold": {
+            "at": (1045, 205),
+            "icon": "upload",
+            "name": ("Publicar", "Publish"),
+            "role": ("Dados minimizados", "Minimized data"),
+            "kind": "tile",
+        },
+        "app": {
+            "at": (1188, 205),
+            "icon": "chart",
+            "name": "Power BI",
+            "role": ("Exportação", "Export"),
+            "kind": "tile",
+        },
+        "stop": {
+            "at": (1055, 465),
+            "icon": "stop",
+            "name": ("Execução encerrada", "Run stopped"),
+            "role": ("Nada é publicado", "Nothing is published"),
+            "kind": "stop",
+        },
+    },
+    "edges": {
+        "a": ("src", "n1", "flow"),
+        "b": ("n1", "n2", "flow"),
+        "c": ("n2", "n3", "flow"),
+        "rej": ("n3", "qua", "bad"),
+        "e": ("n3", "n4", "flow"),
+        "go": ("n4", "gate", "flow"),
+        "ok": ("gate", "gold", "ok"),
+        "use": ("gold", "app", "ok"),
+        "bad": ("gate", "stop", "bad"),
+        "back": (
+            "stop",
+            "src",
+            "bad",
+            "M1055 572C1055 625 1010 625 960 625H180C120 625 90 600 90 540V402",
+            1,
         ),
     },
-    "en": {
-        "title": "GAP flow: from the source data to the decision to publish",
-        "description": (
-            "Source files are checked, standardized and joined into the analytical "
-            "table; rejected rows go to quarantine. In the same run, the pipeline "
-            "classifies the data and checks contracts, business rules, quality and "
-            "privacy. The Publication Gate evaluates five criteria in order, records "
-            "the decision in PostgreSQL and only then releases the data or ends "
-            "without publishing."
+    "labels": [
+        (
+            594,
+            625,
+            ("Corrige na origem e roda de novo", "Fix at the source and run again"),
+            "bad",
+        )
+    ],
+    "footer": (
+        ("Na mesma execução", "In the same run"),
+        [
+            ("db", "PostgreSQL"),
+            ("route", ("Linhagem", "Lineage")),
+            ("book", ("Catálogo", "Catalog")),
+            ("model", ("Modelos semânticos", "Semantic models")),
+        ],
+    ),
+    "mobile": [
+        "src",
+        "zone:in",
+        "n1",
+        "n2",
+        "qua",
+        "n3",
+        "n4",
+        "zone:",
+        "gate",
+        "stop",
+        "zone:out",
+        "gold",
+        "app",
+        "zone:",
+    ],
+    "runs": [
+        (
+            (
+                "Linhas com defeito saem. O restante é liberado.",
+                "Faulty rows leave. The rest is released.",
+            ),
+            [
+                "a",
+                "b",
+                "c",
+                "rej",
+                "e",
+                "go",
+                "?0",
+                "?1",
+                "?2",
+                "?3",
+                "!4",
+                "ok",
+                "use",
+            ],
         ),
-        "bands": [
-            "1  Prepare the data",
-            "2  Check, in the same run",
-            "3  Decide, in this order",
-            "4  Release or stop",
-        ],
-        "prepare": [
-            ("Bronze", "Source files", "CSVs as received"),
-            ("inventory", "Check", "Did the files arrive?"),
-            ("profiling · Silver", "Standardize", "Format and profile"),
-            ("build · Gold", "Join", "fact_orders_enriched"),
-            ("quarantine", "Rejected rows", "With the broken rule"),
-        ],
-        "check": [
-            ("classify", "Classification", "What data is this?"),
-            ("contracts", "Contracts", "Does the schema match?"),
-            ("business_rules", "Rules", "Is the value plausible?"),
-            ("quality", "Quality", "Do the checks pass?"),
-            ("privacy_preflight", "Privacy", "Do the controls pass?"),
-        ],
-        "criteria": [
-            "No quality result, or inconsistent counts",
-            "Failed check or critical failure",
-            "Failed privacy control",
-            "Warnings only",
-            "Everything passed",
-        ],
-        "record": [
-            "The decision is",
-            "recorded before any",
-            "release, with the",
-            "counts that",
-            "support it.",
-        ],
-        "release": [
-            ("publish", "Publish", "Minimized data"),
-            ("semantic", "Semantic models", "Logistics, seller, cohort"),
-            ("monitor · lineage", "Follow up", "Lineage and catalog"),
-            ("bi", "Power BI", "Export"),
-            ("end", "Stop", "Nothing is published"),
-        ],
-        "approved": "approved",
-        "blocked": "blocked",
-        "rejected": "rejected",
-        "legend": "Runs locally. The technical names are steps and layers in the code.",
-        "example_ok": (
-            "Illustrative example 1: defective rows are set aside, "
-            "and the rest passes every check."
+        (
+            (
+                "Só alertas: libera e deixa o aviso registrado.",
+                "Warnings only: released, with the warning recorded.",
+            ),
+            ["a", "b", "c", "e", "go", "?0", "?1", "?2", "!3", "ok:warn", "use:warn"],
         ),
-        "example_bad": (
-            "Illustrative example 2: one quality check fails, and nothing is published."
+        (
+            (
+                "Uma checagem falha: nada é publicado.",
+                "A check fails: nothing is published.",
+            ),
+            ["a", "b", "c", "e", "go", "?0", "!1", "bad", "back"],
         ),
-    },
+    ],
 }
 
 
-def edge_paths() -> dict[str, tuple[str, str]]:
-    """Return every connector as {id: (path, color name)}."""
-    edges: dict[str, tuple[str, str]] = {}
-    rows = [
-        ("prepare", PREPARE_Y, 3, "flow"),
-        ("check", CHECK_Y, 4, "flow"),
-        ("release", RELEASE_Y, 3, "ok"),
-    ]
-    for name, top, count, color in rows:
-        for index in range(count):
-            start, end = COLUMNS[index] + CARD_W, COLUMNS[index + 1] - 2
-            edges[f"{name}-edge{index}"] = (f"M{start} {top + 46}H{end}", color)
-    last = COLUMNS[4]
-    edges["to-quarantine"] = (
-        f"M{COLUMNS[3] + CARD_W} {PREPARE_Y + 46}H{last - 2}",
-        "bad",
-    )
-    edges["to-check"] = (
-        f"M{COLUMNS[3] + 84} {PREPARE_Y + CARD_H}V170H{ENTRY_X}V{CHECK_Y - 2}",
-        "flow",
-    )
-    edges["to-gate"] = (
-        f"M{last + 84} {CHECK_Y + CARD_H}V342H{ENTRY_X}V{GATE_Y - 2}",
-        "flow",
-    )
-    edges["to-record"] = (f"M{28 + GATE_W} {GATE_Y + 87}H{last - 2}", "flow")
-    edges["to-release"] = (
-        f"M{last + 50} {GATE_Y + GATE_H}V596H{ENTRY_X}V{RELEASE_Y - 2}",
-        "ok",
-    )
-    edges["to-end"] = (f"M{last + 118} {GATE_Y + GATE_H}V{RELEASE_Y - 2}", "bad")
-    return edges
+def wrap(value, width, size):
+    lines = [""]
+    for word in value.split():
+        joined = f"{lines[-1]} {word}".strip()
+        if len(joined) * size * 0.53 > width and lines[-1]:
+            lines.append(word)
+        else:
+            lines[-1] = joined
+    return lines
 
 
-EDGES = edge_paths()
+class Drawing:
+    def __init__(self, data, language, theme, mobile):
+        self.d, self.lang, self.c, self.m = (
+            data,
+            0 if language == "pt" else 1,
+            THEMES[theme],
+            mobile,
+        )
+        (
+            self.parts,
+            self.css,
+            self.windows,
+            self.moves,
+            self.spots,
+            self.paths,
+            self.asked,
+        ) = [], [], [], [], {}, {}, []
 
+    def t(self, value):
+        return value[self.lang] if isinstance(value, tuple) else value
 
-class Canvas:
-    """Collect SVG elements for one theme."""
-
-    def __init__(self, colors: dict[str, str]) -> None:
-        self.colors = colors
-        self.parts: list[str] = []
-
-    def add(self, markup: str) -> None:
+    def add(self, markup):
         self.parts.append(markup)
 
-    def text(
-        self,
-        x: float,
-        y: float,
-        value: str,
-        size: float,
-        color: str = "text",
-        weight: int = 400,
-        font: str = SANS,
-        anchor: str = "start",
-    ) -> None:
+    def text(self, x, y, value, size, color="text", weight=400, anchor="middle"):
         self.add(
-            f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
-            f'fill="{self.colors[color]}" text-anchor="{anchor}" '
-            f'font-family="{font}">{escape(value)}</text>'
+            f'<text x="{x:g}" y="{y:g}" font-size="{size}" font-weight="{weight}" fill="{self.c.get(color, color)}" text-anchor="{anchor}" '
+            f'font-family="{FONT}">{escape(self.t(value))}</text>'
         )
 
-    def box(
-        self,
-        x: float,
-        y: float,
-        width: float,
-        height: float,
-        fill: str = "card",
-        stroke: str | None = None,
-        stroke_width: float = 1.2,
-        radius: float = 10,
-        extra: str = "",
-    ) -> None:
-        paint = "none" if fill == "none" else self.colors[fill]
-        border = (
-            f' stroke="{self.colors[stroke]}" stroke-width="{stroke_width}"'
-            if stroke
-            else ""
-        )
-        self.add(
-            f'<rect x="{x}" y="{y}" width="{width}" height="{height}" '
-            f'rx="{radius}" fill="{paint}"{border}{extra}/>'
-        )
-
-    def card(
-        self, x: int, y: int, content: tuple[str, str, str], accent: str | None = None
-    ) -> None:
-        name, heading, detail = content
-        dashed = ' stroke-dasharray="6 4"' if accent == "bad" and y == PREPARE_Y else ""
-        self.box(
-            x,
-            y,
-            CARD_W,
-            CARD_H,
-            stroke=accent or "line",
-            stroke_width=1.8 if accent else 1.2,
-            extra=dashed,
-        )
-        self.text(x + 13, y + 24, name, 12, accent or "flow", 600, MONO)
-        self.text(x + 13, y + 49, heading, 15.5, weight=700)
-        font = MONO if detail == "fact_orders_enriched" else SANS
-        self.text(x + 13, y + 72, detail, 12.5, "muted", font=font)
-
-
-def draw_gate(canvas: Canvas, criteria: list[str]) -> None:
-    canvas.box(28, GATE_Y, GATE_W, GATE_H, stroke="flow", stroke_width=1.8)
-    right = 28 + GATE_W - 14
-    for index, (question, decision) in enumerate(zip(criteria, DECISIONS, strict=True)):
-        y = GATE_Y + 27 + index * 32
-        if index:
-            canvas.add(
-                f'<path d="M40 {y - 21}H{right + 2}" '
-                f'stroke="{canvas.colors["line"]}" stroke-width=".8"/>'
+    def icon(self, x, y, size, name, color="#2563c9"):
+        if name == "shield" and color == "url(#gt)":
+            scale = size / 24
+            self.add(
+                f'<g transform="translate({x - size / 2:g} {y - size / 2:g}) scale({scale:g})"><path d="M12 1.500l9 3.300v7c0 6-4.200 9.400-9 11.200c-4.800-1.800-9-5.200-9-11.200v-7z" fill="{color}"/>'
+                f'<path d="M8.200 12l2.800 2.800l5-5.800" fill="none" stroke="{self.c["ink"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>'
             )
-        color = {"BLOCKED": "bad", "APPROVED": "ok"}.get(decision, "warn")
-        width = 196 if color == "warn" else 92
-        canvas.text(44, y, str(index + 1), 14, "flow", 700)
-        canvas.text(68, y, question, 14.5)
-        canvas.box(right - width, y - 16, width, 23, "none", color, 1.4, 11.5)
-        canvas.text(right - width / 2, y, decision, 12, color, 700, MONO, "middle")
+        else:
+            scale = size / 24
+            self.add(
+                f'<path transform="translate({x - size / 2:g} {y - size / 2:g}) scale({scale:g})" d="{ICONS[name]}" fill="none" stroke="{color}" '
+                f'stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/>'
+            )
 
-
-def draw_static(canvas: Canvas, text: dict) -> None:
-    for name in ("flow", "ok", "bad"):
-        canvas.add(
-            f'<defs><marker id="arrow-{name}" viewBox="0 0 10 10" refX="9" refY="5" '
-            f'markerWidth="7" markerHeight="7" orient="auto">'
-            f'<path d="M0 0L10 5L0 10z" fill="{canvas.colors[name]}"/></marker></defs>'
+    def halo(self, key, color):
+        """Brilho em volta de uma etapa; aparece quando o ponto chega."""
+        x, y, radius = self.spots[key]
+        self.halos.setdefault(
+            (key, color),
+            f'<circle class="hid" id="h-{key}-{color}" cx="{x:g}" cy="{y:g}" r="{radius * 1.5:g}" fill="url(#g-{color})"/>',
         )
-    canvas.box(0, 0, WIDTH, HEIGHT, "background", radius=16)
-    bands = [(12, 144), (184, 144), (356, 226), (610, 144)]
-    for (top, height), heading in zip(bands, text["bands"], strict=True):
-        canvas.box(12, top, 936, height, "band", radius=14)
-        canvas.text(62, top + 25, heading, 15, weight=700)
+        return f"h-{key}-{color}"
 
-    for index, x in enumerate(COLUMNS):
-        is_last = index == 4
-        canvas.card(x, PREPARE_Y, text["prepare"][index], "bad" if is_last else None)
-        canvas.card(x, CHECK_Y, text["check"][index])
-        canvas.card(x, RELEASE_Y, text["release"][index], "bad" if is_last else "ok")
+    def node(self, key, x, y):
+        item = self.d["nodes"][key]
+        kind = item.get("kind", "tile")
+        self.spots[key] = (x, y, 42)
+        if kind == "hero":
+            return self.hero(key, x, y)
+        half = 36 if self.m else 40
+        if kind == "stop":
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="{self.c["stop"]}" stroke="{self.c["bad"]}" stroke-width="2"/>'
+            )
+            self.icon(x, y, 44, item.get("icon", "stop"), self.c["bad"])
+        elif kind == "ghost":
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="{self.c["hero"]}" stroke="{self.c["muted"]}" stroke-width="2" stroke-dasharray="6 6"/>'
+            )
+            self.icon(x, y, 44, item["icon"], self.c["muted"])
+        else:
+            self.add(
+                f'<rect x="{x - half}" y="{y - half}" width="{half * 2}" height="{half * 2}" rx="21" fill="#fff" filter="url(#sh)"/>'
+            )
+            self.icon(x, y, 46, item["icon"])
+        if self.m:
+            self.text(x + 54, y - 3, item["name"], 17.5, weight=650, anchor="start")
+            self.text(x + 54, y + 20, item["role"], 15.5, "muted", anchor="start")
+        else:
+            self.text(x, y + 68, item["name"], 18, weight=650)
+            self.text(x, y + 91, item["role"], 15.5, "muted")
 
-    draw_gate(canvas, text["criteria"])
-    last = COLUMNS[4]
-    canvas.box(last, GATE_Y, CARD_W, GATE_H, stroke="line")
-    canvas.text(last + 13, GATE_Y + 28, "PostgreSQL", 15.5, weight=700)
-    for index, line in enumerate(text["record"]):
-        canvas.text(last + 13, GATE_Y + 56 + index * 21, line, 13, "muted")
-
-    for name, (path, color) in EDGES.items():
-        dashed = ' stroke-dasharray="6 4"' if name == "to-quarantine" else ""
-        canvas.add(
-            f'<path d="{path}" fill="none" stroke="{canvas.colors[color]}" '
-            f'stroke-width="2.2" stroke-linejoin="round" '
-            f'marker-end="url(#arrow-{color})"{dashed}/>'
+    def hero(self, key, x, y):
+        item, c = self.d["nodes"][key], self.c
+        radius = 40 if self.m else 86
+        self.spots[key] = (x, y, radius)
+        self.add(
+            f'<circle cx="{x}" cy="{y}" r="{radius}" fill="{c["hero"]}" stroke="url(#gt)" stroke-width="{4 if self.m else 6}" filter="url(#sh)"/>'
         )
-    canvas.text(last + CARD_W, 37, text["rejected"], 12.5, "bad", 600, anchor="end")
-    canvas.box(434, 586, 92, 20, "background")
-    canvas.text(480, 601, text["approved"], 13, "ok", 700, anchor="middle")
-    canvas.text(last + 108, 635, text["blocked"], 13, "bad", 700, anchor="end")
+        names = self.t(item["name"])
+        if self.m:
+            self.icon(x, y, 46, item["icon"], "url(#gt)")
+            self.text(x + 54, y - 3, " ".join(names), 19, weight=700, anchor="start")
+            self.text(x + 54, y + 20, item["badge"], 15.5, "ok", 600, "start")
+            left, level, anchor, start = x + 54, y + 50, "start", x + 66
+        else:
+            self.icon(x, y - 24, 70, item["icon"], "url(#gt)")
+            for index, line in enumerate(names):
+                self.text(
+                    x,
+                    y + (40 if len(names) > 1 else 50) + index * 18,
+                    line,
+                    15.5,
+                    weight=700,
+                )
+            width = len(self.t(item["badge"])) * 7.6 + 30
+            self.add(
+                f'<rect x="{x - width / 2:g}" y="{y - 132}" width="{width:g}" height="28" rx="14" fill="{c["ok"]}" fill-opacity=".14"/>'
+            )
+            self.text(x, y - 113, item["badge"], 14.5, "ok", 600)
+            left, level, anchor, start = (
+                x,
+                y + 118,
+                "middle",
+                x - (len(item["asks"]) - 1) * 16,
+            )
+        below = level + (34 if self.m else 38)
+        if not item["asks"]:
+            below = y + (44 if self.m else 110)
+        for index, (question, color) in enumerate(item["asks"]):
+            px = start + index * 32
+            mark = f'<text x="{px:g}" y="{level + 5:g}" font-size="13.500" font-weight="700" text-anchor="middle" font-family="{FONT}" fill="'
+            self.add(
+                f'<circle cx="{px:g}" cy="{level:g}" r="12" fill="{c["pip"]}" stroke="{c[color]}" stroke-width="2"/>{mark}{c["text"]}">{index + 1}</text>'
+            )
+            self.add(
+                f'<g class="hid" id="d{index}"><circle cx="{px:g}" cy="{level:g}" r="13" fill="{c[color]}"/>{mark}{c["ink"]}">{index + 1}</text></g>'
+            )
+            self.add(
+                f'<g class="hid" id="k{index}"><circle cx="{px:g}" cy="{level:g}" r="13" fill="{c["seen"]}"/><path d="M{px - 5:g} {level:g}l4 4l7-8" stroke="#fff" stroke-width="2.400" fill="none"/></g>'
+            )
+            self.add(f'<g class="hid" id="q{index}">')
+            self.text(left, below, question, 16, weight=600, anchor=anchor)
+            self.add("</g>")
+        self.add('<g class="base">')
+        self.text(left, below, item["rest"], 16, "muted", anchor=anchor)
+        self.add("</g>")
+        if item.get("note"):
+            self.text(left, below + 23, item["note"], 15, "muted", anchor=anchor)
 
+    def line(self, key):
+        """Caminho entre duas etapas; no celular, quem não é vizinho passa pela lateral."""
+        edge = self.d["edges"][key]
+        (x1, y1, r1), (x2, y2, r2) = self.spots[edge[0]], self.spots[edge[1]]
+        if self.m:
+            order = [item for item in self.d["mobile"] if not item.startswith("zone:")]
+            if order.index(edge[1]) - order.index(edge[0]) == 1:
+                hero = self.d["nodes"][edge[0]].get("kind") == "hero"
+                return (
+                    f"M{x1} {y1 + 44}V{y2 - 46}"
+                    if not hero
+                    else f"M{x1} {y1 + 46}V{y2 - 46}"
+                )
+            turn, lane = (
+                12 if y2 > y1 else -12,
+                {"bad": 9, "flow": 15, "ok": 21}.get(edge[2], 15),
+            )
+            return f"M{x1 - 42} {y1}H{lane + 12}Q{lane} {y1} {lane} {y1 + turn}V{y2 - turn}Q{lane} {y2} {lane + 12} {y2}H{x2 - 44}"
+        if len(edge) > 3:
+            return edge[3]
+        if x1 == x2:
+            return f"M{x1} {y1 + 102}V{y2 - 44}"
+        a, b = x1 + r1 + (2 if r1 > 50 else -2), x2 - r2 - (4 if r2 > 50 else 0)
+        if y1 == y2:
+            return f"M{a} {y1}H{b}"
+        if r1 > 50:
+            turn = 30 if y2 > y1 else -30
+            return f"M{x1 + 82} {y1 + turn}C{x1 + 82 + (b - a) * 0.6:g} {y1 + turn * 1.700:g} {b - (b - a) * 0.7:g} {y2} {b} {y2}"
+        end = y2 + ((24 if y1 > y2 else -24) if r2 > 50 else 0)
+        return f"M{a} {y1}C{(a + b) / 2:g} {y1} {(a + b) / 2:g} {end} {b} {end}"
 
-def draw_highlights(canvas: Canvas, text: dict) -> None:
-    """Add the layer that only becomes visible during the animation."""
-    canvas.add('<g class="legend">')
-    canvas.text(28, 786, text["legend"], 13.5, "muted")
-    canvas.add("</g>")
-    for name in ("example_ok", "example_bad"):
-        canvas.add(f'<g class="hidden" id="{name}">')
-        canvas.text(28, 786, text[name], 14, weight=600)
-        canvas.add("</g>")
-
-    def outline(name: str, x: int, y: int, width: int, height: int) -> None:
-        extra = f' class="hidden" id="{name}"'
-        canvas.box(x, y, width, height, "none", "flow", 3.4, extra=extra)
-
-    rows = {"prepare": PREPARE_Y, "check": CHECK_Y, "release": RELEASE_Y}
-    for name, top in rows.items():
-        for index, x in enumerate(COLUMNS):
-            outline(f"{name}{index}", x, top, CARD_W, CARD_H)
-    for index in range(5):
-        outline(f"criterion{index}", 36, GATE_Y + 6 + index * 32, GATE_W - 16, 31)
-    outline("record", COLUMNS[4], GATE_Y, CARD_W, GATE_H)
-    for name, (path, _color) in EDGES.items():
-        canvas.add(
-            f'<path class="hidden" id="{name}" d="{path}" pathLength="100" '
-            f'fill="none" stroke="{canvas.colors["text"]}" stroke-width="5" '
-            f'stroke-linecap="round" stroke-dasharray="12 200"/>'
+    def build(self):
+        d, c, mobile = self.d, self.c, self.m
+        self.halos = {}
+        self.title = (
+            wrap(self.t(d["title"]), 360, 22) if mobile else [self.t(d["title"])]
         )
+        self.shift = 27 * (len(self.title) - 1)
+        places, zones = {}, []
+        if mobile:
+            width, y, opened = 420, 184 + self.shift, None
+            for index, item in enumerate(d["mobile"]):
+                if item.startswith("zone:"):
+                    if opened:
+                        zones.append((*opened, y - opened[1] - 62))
+                        y += 8
+                    opened = None
+                    if item != "zone:":
+                        opened = (item[5:], y - 44)
+                        y += 38
+                    continue
+                places[item] = (76, y)
+                y += (
+                    196
+                    if d["nodes"][item].get("kind") == "hero"
+                    and d["nodes"][item].get("note")
+                    else 170
+                    if d["nodes"][item].get("kind") == "hero"
+                    else 112
+                )
+            if opened:
+                zones.append((*opened, y - opened[1] - 62))
+            foot = y - 28
+        else:
+            width, foot = 1280, d.get("foot", 710)
+            places = {key: item["at"] for key, item in d["nodes"].items()}
+        for key, x_y in places.items():
+            self.spots[key] = (
+                *x_y,
+                (40 if mobile else 86) if d["nodes"][key].get("kind") == "hero" else 42,
+            )
+        self.paths = {key: self.line(key) for key in d["edges"]}
+        body = self.parts
+        for zone in zones:
+            name, tone = d["zones"][zone[0]][:2]
+            body.append(
+                f'<rect x="24" y="{zone[1]}" width="384" height="{zone[2]}" rx="28" fill="{c[tone]}" fill-opacity=".08"/>'
+            )
+            self.text(100, zone[1] + 27, name, 16, tone, 650, "start")
+        if not mobile:
+            for name, tone, x, y, w, h in d.get("zones", {}).values():
+                body.append(
+                    f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="34" fill="{c[tone]}" fill-opacity=".08"/>'
+                )
+                self.text(x + 24, y + 33, name, 16, tone, 650, "start")
+        for key, edge in d["edges"].items():
+            tone = edge[2]
+            self.add(
+                f'<path d="{self.paths[key]}" fill="none" stroke="{c[tone]}" stroke-opacity=".3" stroke-width="3"/><path class="run" d="{self.paths[key]}" fill="none" '
+                f'stroke="{c[tone]}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#a-{tone})"/>'
+            )
+        mark = len(self.parts)
+        for key, place in places.items():
+            self.node(key, *place)
+        if not mobile:
+            for x, y, value, tone in d.get("labels", []):
+                size = len(self.t(value)) * 8.2 + 30
+                self.add(
+                    f'<rect x="{x - size / 2:g}" y="{y - 17}" width="{size:g}" height="34" rx="17" fill="{c["bg"][1]}"/>'
+                )
+                self.text(x, y + 6, value, 16, tone, 600)
+        height = self.footer(width, foot)
+        self.timeline(width)
+        self.parts[mark:mark] = self.halos.values()
+        return self.finish(width, height)
 
+    def footer(self, width, y):
+        foot = self.d.get("footer")
+        if not foot:
+            return y + (20 if self.m else 50)
+        title, items = foot
+        if self.m:
+            self.text(28, y, title, 16, "muted", anchor="start")
+            columns = 2
+            spots = [
+                (46 + (i % columns) * 192, y + 40 + (i // columns) * 56)
+                for i in range(len(items))
+            ]
+            bottom = spots[-1][1] + 42
+        else:
+            self.text(40, y + 5, title, 16, "muted", anchor="start")
+            left = 40 + len(self.t(title)) * 8 + 44
+            spots = [
+                (left + i * (1250 - left) / len(items), y) for i in range(len(items))
+            ]
+            bottom = y + 50
+        for (name, label), (x, level) in zip(items, spots, strict=True):
+            self.add(
+                f'<rect x="{x - 19:g}" y="{level - 19:g}" width="38" height="38" rx="11" fill="#fff" filter="url(#sh)"/>'
+            )
+            self.icon(x, level, 23, name)
+            self.text(x + 29, level + 6, label, 15.5, weight=500, anchor="start")
+        return bottom
 
-Step = tuple[str, float, str]
-
-
-def row_steps(name: str, count: int, color: str, failed: int = -1) -> list[Step]:
-    steps: list[Step] = []
-    for index in range(count):
-        steps.append((f"{name}{index}", 0.45, "bad" if index == failed else color))
-        if index < count - 1:
-            steps.append((f"{name}-edge{index}", 0.35, color))
-    return steps
-
-
-def approved_example() -> list[Step]:
-    return [
-        *row_steps("prepare", 4, "flow"),
-        ("to-quarantine", 0.4, "bad"),
-        ("prepare4", 0.5, "bad"),
-        ("to-check", 0.7, "flow"),
-        *row_steps("check", 5, "flow"),
-        ("to-gate", 0.7, "flow"),
-        *[(f"criterion{index}", 0.45, "line") for index in range(4)],
-        ("criterion4", 0.45, "ok"),
-        ("to-record", 0.35, "flow"),
-        ("record", 0.8, "flow"),
-        ("to-release", 0.9, "ok"),
-        *row_steps("release", 4, "ok"),
-    ]
-
-
-def blocked_example() -> list[Step]:
-    # The privacy preflight still runs after a failed quality check.
-    return [
-        *row_steps("prepare", 4, "flow"),
-        ("to-check", 0.7, "flow"),
-        *row_steps("check", 5, "flow", failed=3),
-        ("to-gate", 0.7, "flow"),
-        ("criterion0", 0.45, "line"),
-        ("criterion1", 0.8, "bad"),
-        ("to-record", 0.35, "flow"),
-        ("record", 0.8, "flow"),
-        ("to-end", 0.5, "bad"),
-        ("release4", 0.6, "bad"),
-    ]
-
-
-def animation_css(colors: dict[str, str]) -> str:
-    """Turn both examples into CSS. Cards stay lit until their example ends."""
-    frames: dict[str, list[tuple[float, float, str]]] = {}
-    clock = 0.0
-    examples = [
-        ("example_ok", approved_example(), 2.6),
-        ("example_bad", blocked_example(), 3.0),
-    ]
-    for caption, steps, pause in examples:
-        began = clock
-        end = began + sum(duration for _name, duration, _color in steps) + pause
-        for name, duration, color in steps:
-            until = clock + duration if name in EDGES else end
-            frames.setdefault(name, []).append((clock, until, color))
-            clock += duration
-        frames[caption] = [(began, end, "text")]
-        clock = end + 0.9
-    total = clock
-
-    def at(moment: float) -> str:
-        return f"{min(100.0, moment / total * 100):.2f}%"
-
-    rules = [".legend{opacity:0}"]
-    for name, windows in frames.items():
-        is_edge = name in EDGES
-        keys = ["0%{opacity:0}"]
-        for start, end, color in windows:
-            if is_edge:
-                keys += [
-                    f"{at(start)}{{opacity:0;stroke-dashoffset:14}}",
-                    f"{at(start + 0.04)}{{opacity:1;stroke-dashoffset:12}}",
-                    f"{at(end - 0.04)}{{opacity:1;stroke-dashoffset:-92}}",
-                    f"{at(end)}{{opacity:0;stroke-dashoffset:-100}}",
-                ]
+    def timeline(self, width):
+        """Cada caso é uma lista de passos: 'aresta', 'aresta:cor', '?n' (pergunta), '!n' (decisão) ou 'etapa=cor'."""
+        now, hero = (
+            0.0,
+            next(
+                (k for k, v in self.d["nodes"].items() if v.get("kind") == "hero"), None
+            ),
+        )
+        for run, (caption, steps) in enumerate(self.d["runs"]):
+            start, lit, asked = now, [], []
+            now += 0.5
+            lit.append(
+                (
+                    self.halo(self.d["edges"][steps[0].split(":")[0]][0], "flow"),
+                    now - 0.2,
+                )
+            )
+            for step in steps:
+                if step[0] in "?!":
+                    asked.append((f"q{step[1:]}", now, now + 0.8))
+                    lit.append((("d" if step[0] == "!" else "k") + step[1:], now + 0.1))
+                    now += 0.85
+                    if step[0] == "!":
+                        tone = self.d["nodes"][hero]["asks"][int(step[1:])][1]
+                        lit.append((self.halo(hero, tone), now - 0.3))
+                        now += 0.25
+                elif "=" in step:
+                    key, tone = step.split("=")
+                    lit.append((self.halo(key, tone), now))
+                    now += 0.4
+                else:
+                    key, _, tone = step.partition(":")
+                    edge = self.d["edges"][key]
+                    tone = tone or edge[2]
+                    length = 1.8 if len(edge) > 4 else 0.7
+                    self.moves.append((key, tone, now, now + length))
+                    now += length
+                    if self.d["nodes"][edge[1]].get("kind") != "hero":
+                        lit.append((self.halo(edge[1], tone), now))
+                    now += 0.25
+            end = now + 1.9
+            self.windows.append((f"c{run}", start + 0.1, end))
+            self.windows += [(key, begin, end) for key, begin in lit]
+            if asked:
+                asked[-1] = (*asked[-1][:2], end)
+                self.asked.append((asked[0][1], end))
+            self.windows += asked
+            self.add(f'<g class="hid" id="c{run}">')
+            if self.m:
+                for index, line in enumerate(wrap(self.t(caption), 376, 16)):
+                    self.text(
+                        22,
+                        104 + self.shift + index * 20,
+                        line,
+                        16,
+                        weight=600,
+                        anchor="start",
+                    )
             else:
-                paint = f"stroke:{colors[color]}" if color != "text" else ""
-                keys += [
-                    f"{at(start)}{{opacity:0;{paint}}}",
-                    f"{at(start + 0.25)}{{opacity:1;{paint}}}",
-                    f"{at(end)}{{opacity:1;{paint}}}",
-                    f"{at(end + 0.6)}{{opacity:0;{paint}}}",
-                ]
-        keys.append("100%{opacity:0}")
-        rules.append(
-            f"@keyframes k-{name}{{{''.join(keys)}}}"
-            f"#{name}{{animation:k-{name} {total:.2f}s linear infinite}}"
+                self.text(width - 40, 52, caption, 18, weight=600, anchor="end")
+            self.add("</g>")
+            now = end + 0.5
+        self.total = now
+
+    def finish(self, width, height):
+        d, c, total = self.d, self.c, self.total
+
+        def at(moment):
+            return f"{max(0, min(100, moment / total * 100)):.2f}%"
+
+        groups = {}
+        for key, begin, end in self.windows:
+            groups.setdefault(key, []).append((begin, end))
+        for key, spans in groups.items():
+            frames = "".join(
+                f"{at(b)}{{opacity:0}}{at(b + 0.25)},{at(e - 0.25)}{{opacity:1}}{at(e)}{{opacity:0}}"
+                for b, e in sorted(spans)
+            )
+            self.css.append(
+                f"@keyframes w{key}{{0%{{opacity:0}}{frames}100%{{opacity:0}}}}#{key}{{animation:w{key} {total:.2f}s linear infinite}}"
+            )
+        for index, (key, tone, begin, end) in enumerate(self.moves):
+            self.add(
+                f'<g class="hid" id="m{index}" style="offset-path:path(\'{self.paths[key]}\');offset-rotate:0deg"><circle r="20" fill="url(#g-{tone})"/>'
+                f'<circle r="7.500" fill="#fff" stroke="{c[tone]}" stroke-width="2.500"/></g>'
+            )
+            self.css.append(
+                f"@keyframes v{index}{{0%,{at(begin - 0.02)}{{opacity:0;offset-distance:0%}}{at(begin)}{{opacity:1;offset-distance:0%;animation-timing-function:ease-in-out}}"
+                f"{at(end)}{{opacity:1;offset-distance:100%}}{at(end + 0.12)},100%{{opacity:0;offset-distance:100%}}}}#m{index}{{animation:v{index} {total:.2f}s linear infinite}}"
+            )
+        if self.asked:
+            frames = "".join(
+                f"{at(b - 0.05)}{{opacity:1}}{at(b)},{at(e)}{{opacity:0}}{at(e + 0.05)}{{opacity:1}}"
+                for b, e in self.asked
+            )
+            self.css.append(
+                f"@keyframes b{{0%{{opacity:1}}{frames}100%{{opacity:1}}}}.base{{animation:b {total:.2f}s linear infinite}}"
+            )
+        tones = "".join(
+            f'<radialGradient id="g-{k}"><stop offset=".45" stop-color="{c[k]}" stop-opacity=".65"/><stop offset="1" stop-color="{c[k]}" stop-opacity="0"/></radialGradient>'
+            f'<marker id="a-{k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" stroke="{c[k]}" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+            for k in ("flow", "ok", "warn", "bad")
         )
-    motion = "".join(rules)
-    return (
-        f".hidden{{opacity:0}}@media (prefers-reduced-motion:no-preference){{{motion}}}"
-    )
+        size, left, top = (22, 22, 42) if self.m else (28, 40, 52)
+        pill, tone = d["pill"]
+        wide = len(self.t(pill)) * 7.6 + 28
+        head = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height:g}" width="{width}" height="{height:g}" role="img" aria-labelledby="t d">'
+            f'<title id="t">{escape(self.t(d["title"]))}</title><desc id="d">{escape(self.t(d["desc"]))}</desc><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
+            + "".join(
+                f'<stop offset="{o}" stop-color="{v}"/>'
+                for o, v in zip((0, 0.55, 1), c["bg"], strict=True)
+            )
+            + f'</linearGradient><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f83ff"/><stop offset="1" stop-color="#22c493"/></linearGradient>'
+            f'<filter id="sh" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020814" flood-opacity="{c["shade"]}"/></filter>{tones}</defs>'
+            f'<rect width="{width}" height="{height:g}" rx="24" fill="url(#bg)"/>'
+        ]
+        body, self.parts = self.parts, head
+        for line in self.title:
+            self.text(left, top, line, size, weight=700, anchor="start")
+            top += 27
+        top -= 27
+        self.add(
+            f'<rect x="{left}" y="{top + 14}" width="{wide:g}" height="28" rx="14" fill="{c[tone]}" fill-opacity=".15"/>'
+        )
+        self.text(left + wide / 2, top + 33, pill, 14.5, tone, 600)
+        rules = "".join(self.css)
+        return (
+            "\n".join(
+                [
+                    *self.parts,
+                    *body,
+                    (
+                        f"<style>.hid{{opacity:0}}@media (prefers-reduced-motion:no-preference){{.run{{animation:f 1.4s linear infinite}}"
+                        f"@keyframes f{{to{{stroke-dashoffset:-28}}}}{rules}}}</style></svg>"
+                    ),
+                ]
+            )
+            + "\n"
+        )
 
 
-def render(text: dict, colors: dict[str, str]) -> str:
-    canvas = Canvas(colors)
-    canvas.add(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
-        f'width="{WIDTH}" height="{HEIGHT}" role="img" aria-labelledby="t d">'
-        f'<title id="t">{escape(text["title"])}</title>'
-        f'<desc id="d">{escape(text["description"])}</desc>'
-    )
-    draw_static(canvas, text)
-    draw_highlights(canvas, text)
-    canvas.add(f"<style>{animation_css(colors)}</style></svg>")
-    return "\n".join(canvas.parts) + "\n"
-
-
-def main() -> None:
-    folder = Path(__file__).resolve().parent
-    for language, text in TEXTS.items():
-        for theme, colors in THEMES.items():
-            target = folder / f"gap-flow-{language}-{theme}.svg"
-            target.write_text(render(text, colors), encoding="utf-8", newline="\n")
-            print(target.name)
+def main():
+    for language in ("pt", "en"):
+        for theme in THEMES:
+            for suffix in ("", "-mobile"):
+                target = OUTPUT / f"gap-flow-{language}-{theme}{suffix}.svg"
+                svg = Drawing(DATA, language, theme, bool(suffix)).build()
+                target.write_text(svg, encoding="utf-8", newline="\n")
+                print(target.name)
 
 
 if __name__ == "__main__":
