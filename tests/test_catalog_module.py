@@ -106,7 +106,7 @@ def test_collect_assets_and_persist_outputs(tmp_path: Path, monkeypatch) -> None
     monkeypatch.setattr(catalog, "DOCS_DIR", docs_dir)
     monkeypatch.setattr(catalog, "CATALOG_DIR", catalog_dir)
     monkeypatch.setattr(
-        catalog, "COLLECTION_PATH", catalog_dir / "dadosfera_collection.json"
+        catalog, "COLLECTION_PATH", catalog_dir / "olist_collection.json"
     )
     monkeypatch.setattr(
         catalog, "ASSET_INVENTORY_PATH", catalog_dir / "collection_assets_inventory.csv"

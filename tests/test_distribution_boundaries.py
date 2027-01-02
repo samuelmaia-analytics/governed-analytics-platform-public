@@ -119,7 +119,6 @@ def test_operational_workflows_are_absent_in_public_candidate():
     for filename in (
         "deploy-streamlit.yml",
         "operate-published-layer.yml",
-        "sync-dadosfera-catalog.yml",
     ):
         assert not (ROOT / ".github/workflows" / filename).exists()
 
@@ -167,7 +166,6 @@ def test_operational_workflows_are_not_referenced_by_required_jobs():
         text = path.read_text(encoding="utf-8")
         assert "operate-published-layer.yml" not in text
         assert "deploy-streamlit.yml" not in text
-        assert "sync-dadosfera-catalog.yml" not in text
 
 
 def test_required_pr_jobs_remain_enabled():

@@ -31,7 +31,6 @@ services:
   catalog:
     aws_service: AWS Glue Data Catalog
     local_equivalent:
-      - contracts/catalog
       - data/curated/catalog
     controls:
       - table_ownership_tags
