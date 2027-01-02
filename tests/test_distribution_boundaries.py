@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -207,3 +208,52 @@ def test_source_is_checked_before_installing_dependencies(filename):
             assert names.index("Check source distribution") < names.index(
                 "Install dependencies"
             )
+
+
+def _workflows():
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        yield (
+            path.name,
+            yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader),
+        )
+
+
+def test_only_the_attestation_job_can_write_or_request_an_identity():
+    granted = {}
+    for filename, workflow in _workflows():
+        scopes = {"workflow": workflow["permissions"]}
+        scopes.update(
+            {
+                name: job["permissions"]
+                for name, job in workflow["jobs"].items()
+                if "permissions" in job
+            }
+        )
+        for scope, permissions in scopes.items():
+            assert isinstance(permissions, dict)
+            written = {key for key, value in permissions.items() if value == "write"}
+            if written:
+                granted[filename, scope] = written
+
+    assert granted == {
+        ("source-attestation.yml", "attest"): {"id-token", "attestations"}
+    }
+
+
+def test_attestation_runs_only_on_main_and_installs_nothing_when_privileged():
+    workflow = dict(_workflows())["source-attestation.yml"]
+
+    assert workflow["on"] == {"push": {"branches": ["main"]}}
+    commands = [s["run"] for s in workflow["jobs"]["attest"]["steps"] if "run" in s]
+    assert len(commands) == 1
+    assert commands[0].split()[:2] == ["git", "-c"]
+
+
+def test_external_actions_are_pinned_to_a_full_commit():
+    for filename, workflow in _workflows():
+        for job in workflow["jobs"].values():
+            for step in job.get("steps", []):
+                if "uses" in step:
+                    assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", step["uses"]), (
+                        filename
+                    )
