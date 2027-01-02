@@ -23,12 +23,12 @@ fixed size and is charged per query. `SHOW WAREHOUSES` tells the type.
 
 ## Steps
 
-Use a folder outside the repository: it receives a private key.
+Replace `<work-folder>` with a folder outside the repository: it receives a private key.
 
 1. Create the key and the SQL file. Choose a passphrase when asked.
 
    ```powershell
-   .venv\Scripts\python.exe scripts\snowflake_trial.py prepare --folder C:\GAP-Snowflake
+   .venv\Scripts\python.exe scripts\snowflake_trial.py prepare --folder <work-folder>
    ```
 
 2. In Snowsight, create a **SQL file**, paste `setup.sql` from that folder and run all
@@ -36,7 +36,7 @@ Use a folder outside the repository: it receives a private key.
 3. Run the test. The account identifier has the form `organization-account`.
 
    ```powershell
-   .venv\Scripts\python.exe scripts\snowflake_trial.py run --folder C:\GAP-Snowflake --account <account>
+   .venv\Scripts\python.exe scripts\snowflake_trial.py run --folder <work-folder> --account <account>
    ```
 
 4. Review `evidence.json`. Run `teardown.sql` in Snowsight when the tests are over.
@@ -63,14 +63,14 @@ cannot read, and `teardown.sql` removes them.
 1. Create the key of the loader and the SQL file, with the same passphrase.
 
    ```powershell
-   .venv\Scripts\python.exe scripts\snowflake_olist.py prepare --folder C:\GAP-Snowflake
+   .venv\Scripts\python.exe scripts\snowflake_olist.py prepare --folder <work-folder>
    ```
 
 2. Paste `olist_setup.sql` from that folder into a new SQL file and run all statements.
 3. Send the data and run the test. `--source` is the folder with the Olist CSV files.
 
    ```powershell
-   .venv\Scripts\python.exe scripts\snowflake_olist.py run --folder C:\GAP-Snowflake --source <folder> --account <account>
+   .venv\Scripts\python.exe scripts\snowflake_olist.py run --folder <work-folder> --source <folder> --account <account>
    ```
 
 4. Review `olist_evidence.json`. To see the credits used, run

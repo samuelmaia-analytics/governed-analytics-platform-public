@@ -26,7 +26,7 @@ The animation shows two illustrative examples, not a live run. The diagram is ge
 | **Blocks are recorded too** | The decision is saved in PostgreSQL before the run ends with an error. | [`test_blocked_decision_is_persisted_before_main_raises`](tests/test_run_governance_pipeline.py) |
 | **Power BI cannot bypass the Gate** | The export requires an approved publication in the same run. | [`test_power_bi_export_requires_an_earlier_publish_in_the_same_run`](tests/test_run_governance_pipeline.py) |
 
-**What is not guaranteed yet:** Python code that imports the internal functions can still bypass the Gate. It protects the execution flow and does not replace access control.
+**What is not guaranteed yet:** publishing and the Power BI export work only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL, and other commands refuse these steps. Even so, Python code that imports the internal functions can bypass the Gate. It protects the execution flow and does not replace access control.
 
 <details>
 <summary><strong>Why ordered criteria instead of a single score</strong></summary>
@@ -72,48 +72,29 @@ None of them published data: the privacy analysis recommended blocking publicati
 
 ## Limits of this edition
 
-- **Data:** the revenue, seller and retention pages use [real Olist totals](data/public/olist_totals_v1.json), with no individual rows and no group smaller than 10. The other pages use a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs input data that is not distributed here.
-- **Snowflake and Fabric:** on December 30, 2026, I loaded the real, public Olist data into both platforms and repeated the calculations, once in each. The totals by month and region and by state matched the [totals file](data/public/olist_totals_v1.json); in Fabric, so did the Power BI measures. The repository has the code and the recorded checks for [Snowflake](sql/snowflake/evidence/olist_evidence.json) and [Fabric](fabric/evidence/olist_evidence.json). The site does not connect to Fabric.
-- **Publication Gate:** publishing and the Power BI export run only through `scripts/run_governance_pipeline.py`, after an approved decision in PostgreSQL. Other commands refuse these steps, but Python code that imports the internal functions can still bypass them.
-- **Privacy:** published codes are pseudonyms, and the data is not anonymous. Only the order date is published, not the time, but dates and values together may still allow reidentification by matching.
-- **n8n:** it runs on a local computer, only while the computer and the container are on. The dashboard shows recorded executions, not a live status.
-- **Snowflake query page:** it needs your own configuration. The filter reads only the text of the command, so the Snowflake role must also be limited to reading.
-- **Azure and AWS:** reference architectures, not deployments. Each page separates the local workflow (**AS-IS**) from the cloud proposal (**TO-BE**) and has a text description. The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
+- **Data:** revenue, sellers and retention use [real Olist totals](data/public/olist_totals_v1.json), with no individual rows and no group smaller than 10. The other pages use a [synthetic sample](docs/operations/synthetic_public_dataset_manifest.md). The full pipeline needs files that are not distributed here.
+- **Privacy:** published codes are pseudonyms, and the data is not anonymous. Only the order day is published, but dates and values together may still allow reidentification.
+- **Snowflake and Fabric:** this was one test load on each platform, on December 30, 2026, with the public Olist data. The totals matched those of the GAP, including the Power BI measures. See the records for [Snowflake](sql/snowflake/evidence/olist_evidence.json) and [Fabric](fabric/evidence/olist_evidence.json). The site does not connect to Fabric.
+- **Snowflake query page:** it needs your own configuration. The filter reads only the text of the command, so the role must also be limited to reading.
+- **n8n:** it runs only while the local computer and the container are on. The dashboard shows recorded executions, not a live status.
+- **Azure and AWS:** architecture proposals, not deployments. The pages separate the local workflow (**AS-IS**) from the proposal (**TO-BE**). The diagrams are kept outside this repository and appear only after their SHA-256 and the revocation policy are checked.
 
-## Running it and documentation
+## How to run
 
-Requirements: Python 3.11 to 3.13 and [uv](https://docs.astral.sh/uv/).
+Requirements: Python 3.11 to 3.13 and [uv](https://docs.astral.sh/uv/). The app opens without a key:
 
 ```bash
 uv sync
 uv run streamlit run app/main.py
 ```
 
-The app needs no key. To publish, export to Power BI or build the published dbt mart, create the key once, directly in `.env`, without displaying it:
+The [guide](docs/how-to-run.md) covers the tests, the key required to publish and the n8n, Snowflake and Fabric demos.
 
-```bash
-python -c "import secrets; open('.env', 'a').write('\nGAP_PSEUDONYMIZATION_KEY=' + secrets.token_hex(32) + '\n')"
-```
-
-Keep a copy in a password vault and do not commit it. Without the key, these steps stop with an error. If it changes, all codes change and the outputs must be generated again.
-
-To run the tests, install the development dependencies too:
-
-```bash
-uv sync --extra dev
-uv run pytest
-```
-
-Most of the documentation is in Portuguese:
-
-- [Local layers](docs/architecture/local_data_lake.md)
-- [Data contracts](docs/data_contracts.md)
-- [Public scope](docs/governance/public_scope.md)
-
-[Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a separate project with its own repository and documentation.
+Other documents, in Portuguese: [local layers](docs/architecture/local_data_lake.md) · [data contracts](docs/data_contracts.md) · [public scope](docs/governance/public_scope.md)
 
 ## Author and license
 
-Personal project by [Samuel Maia](https://github.com/samuelmaia-analytics), independent of Avanade and its clients.
+Personal project by [Samuel Maia](https://github.com/samuelmaia-analytics), independent of Avanade and its clients. [Governed AI Foundry](https://github.com/samuelmaia-analytics/governed-ai-foundry) is a separate project with its own repository.
 
-The code is licensed under [CC BY-NC 4.0](LICENSE). The totals derive from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), under CC BY-NC-SA 4.0, cleaned, joined and summed.
+- **Code and documents:** [CC BY-NC 4.0](LICENSE).
+- **Totals in [`olist_totals_v1.json`](data/public/olist_totals_v1.json):** [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), the same license as their source, the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). They were cleaned, joined and summed.

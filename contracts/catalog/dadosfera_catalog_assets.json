@@ -3,7 +3,7 @@
     "display_name": "Samuel Maia | Olist Executive Commerce Analytics",
     "description": "Aplicacao Streamlit publicada com KPIs, analise temporal, categorias, geografia e insights executivos do case Olist.",
     "data_asset_type": "dashboard",
-    "external_url": "https://olist-governed-analytics-platform.streamlit.app/",
+    "external_url": "https://governed-analytics-platform.streamlit.app/",
     "location": "streamlit_cloud",
     "tags": ["streamlit", "dashboard", "olist", "analytics", "case-tecnico"],
     "share_type": "public"
@@ -21,25 +21,25 @@
     "display_name": "Samuel Maia | Repositorio Olist Analytics Case",
     "description": "Repositorio GitHub com pipeline, dados publicados, SQL, documentacao, testes, workflows e materiais da entrega.",
     "data_asset_type": "documentation",
-    "external_url": "https://github.com/samuelmaia-analytics/olist-governed-analytics-platform",
+    "external_url": "https://github.com/samuelmaia-analytics/governed-analytics-platform-public",
     "location": "github",
     "tags": ["github", "documentacao", "pipeline", "olist", "case-tecnico"],
     "share_type": "public"
   },
   {
     "display_name": "Samuel Maia | Bônus GenAI Olist",
-    "description": "Documentacao do bonus de GenAI com extração estruturada de features de texto desestruturado usando prompt controlado e saida auditavel.",
+    "description": "Codigo do bonus de GenAI com extração estruturada de features de texto desestruturado usando prompt controlado e saida auditavel.",
     "data_asset_type": "documentation",
-    "external_url": "https://github.com/samuelmaia-analytics/olist-governed-analytics-platform/blob/main/docs/genai_bonus.md",
+    "external_url": "https://github.com/samuelmaia-analytics/governed-analytics-platform-public/blob/main/src/genai_feature_extraction.py",
     "location": "github_docs",
     "tags": ["genai", "llm", "documentacao", "olist", "case-tecnico"],
     "share_type": "public"
   },
   {
     "display_name": "Samuel Maia | Monitoramento da Camada Published",
-    "description": "Documentacao da rotina recorrente de freshness e qualidade da camada publicada, com checks estruturados e observabilidade operacional.",
+    "description": "Codigo da rotina recorrente de freshness e qualidade da camada publicada, com checks estruturados e observabilidade operacional.",
     "data_asset_type": "documentation",
-    "external_url": "https://github.com/samuelmaia-analytics/olist-governed-analytics-platform/blob/main/docs/published_layer_monitoring.md",
+    "external_url": "https://github.com/samuelmaia-analytics/governed-analytics-platform-public/blob/main/src/published_monitoring.py",
     "location": "github_docs",
     "tags": ["monitoring", "quality", "freshness", "documentacao", "olist", "case-tecnico"],
     "share_type": "public"
@@ -48,7 +48,7 @@
     "display_name": "Samuel Maia | Camada Semantica Expandida",
     "description": "Documentacao dos marts publicados de logistica, seller e cohort derivados da camada published do case Olist.",
     "data_asset_type": "documentation",
-    "external_url": "https://github.com/samuelmaia-analytics/olist-governed-analytics-platform/blob/main/docs/semantic_layer.md",
+    "external_url": "https://github.com/samuelmaia-analytics/governed-analytics-platform-public/blob/main/docs/semantic_layer.md",
     "location": "github_docs",
     "tags": ["semantic-layer", "logistica", "seller", "cohort", "documentacao", "olist", "case-tecnico"],
     "share_type": "public"

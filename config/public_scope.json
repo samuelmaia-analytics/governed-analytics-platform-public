@@ -2,9 +2,9 @@
   "version": 1,
   "repository": "samuelmaia-analytics/Governed-Analytics-Platform",
   "documents": {
-    "docs/architecture/local_data_lake.md": "bcea8ab2ee07db1690123d83b2e3d2776a243bc59a6a1c1103732f0fc982bb9a",
+    "docs/architecture/local_data_lake.md": "2b380fcb7eaa6c842a382e021c3955b544ef104e0fad74a7b0ceadf23bf990ff",
     "docs/architecture/semantic_layer.md": "98743820d0dff5eccb2f47da27286dac9f478a9300a50979011601b97666405e",
-    "docs/data_contracts.md": "c4e8f670eb5fc01fb1259f614e76debe4a21e12b06b580b5f0153a493e397b2b",
+    "docs/data_contracts.md": "93bdc7f612b5bf0fafd689f859a9d67d55a7dfd7c5029f4a24c7895e95434af0",
     "docs/governance/public_scope.md": "b3377ddf6c115ab5560eafa3ab07a9f17ba6ad9d54275f2c720206f69415a761",
     "docs/governance/public_readme.md": "06cdac9be13650570a315155e7ad2ef11d3468ee96f5004738c9c155001796e6"
   },

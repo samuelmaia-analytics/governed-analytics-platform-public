@@ -1,39 +1,36 @@
-# Data Contracts
+# Contratos de dados
 
-Este projeto inclui contratos YAML governados para demonstrar expectativas de
-schema, qualidade, privacidade e publicacao por camada. Eles sao artefatos de
-portfolio e complementam os contratos ja usados pelo pipeline.
+Os contratos em YAML registram o que se espera de cada camada em schema, qualidade, privacidade e publicação. Eles foram feitos para esta demonstração e complementam os contratos usados pelo pipeline.
 
 ## Contratos
 
 | Contrato | Camada | Finalidade |
 | --- | --- | --- |
-| `contracts/raw_orders_contract.yml` | Bronze | Define expectativas minimas para pedidos brutos preservados. |
-| `contracts/silver_orders_contract.yml` | Silver | Define padronizacao, tipos e regras de qualidade para pedidos limpos. |
-| `contracts/gold_fact_orders_contract.yml` | Gold | Define a tabela fato governada para consumo analitico. |
-| `contracts/customer_privacy_contract.yml` | Governance | Define controles LGPD para identificadores e atributos de clientes. |
+| `contracts/raw_orders_contract.yml` | Bronze | Define expectativas mínimas para os pedidos brutos preservados. |
+| `contracts/silver_orders_contract.yml` | Silver | Define padronização, tipos e regras de qualidade para os pedidos limpos. |
+| `contracts/gold_fact_orders_contract.yml` | Gold | Define a tabela fato governada para consumo analítico. |
+| `contracts/customer_privacy_contract.yml` | Governança | Define controles de LGPD para identificadores e atributos de clientes. |
 
-## Campos Principais
+## Campos principais
 
 Cada contrato inclui:
 
 - `dataset`, `layer`, `owner` e `description`;
 - `primary_key` e `refresh_frequency`;
-- `columns` com tipo, nulabilidade e unicidade;
-- secoes explicitas de `data_types`, `nullable` e `uniqueness`;
-- `quality_rules` para validacao operacional;
-- `privacy` e `lgpd_classification` para governanca LGPD;
-- `publication_policy` e `publication` para limites de publicacao.
+- `columns`, com tipo, nulabilidade e unicidade;
+- seções próprias de `data_types`, `nullable` e `uniqueness`;
+- `quality_rules`, para a validação operacional;
+- `privacy` e `lgpd_classification`, para a governança de LGPD;
+- `publication_policy` e `publication`, para os limites de publicação.
 
-## Como Usar Em Revisao Tecnica
+## Como usar em uma revisão técnica
 
-Esses contratos ajudam a explicar:
+Os contratos ajudam a responder:
 
-- quais campos sao obrigatorios;
+- quais campos são obrigatórios;
 - quais campos podem ser publicados;
-- quais regras bloqueiam promocao;
+- quais regras bloqueiam a promoção;
 - como qualidade e LGPD influenciam o Publication Gate;
-- quem e responsavel por cada camada.
+- quem responde por cada camada.
 
-Antes de promover um dataset, os contratos devem ser comparados com os dados
-gerados, os logs de qualidade e a decisao registrada pelo Publication Gate.
+Antes de promover um conjunto de dados, compare o contrato com os dados gerados, os registros de qualidade e a decisão gravada pelo Publication Gate.
